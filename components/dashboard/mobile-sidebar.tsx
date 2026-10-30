@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { useEffect } from 'react'; // 👈 NAYA IMPORT
 import {
   LayoutDashboard,
   BarChart3,
@@ -20,7 +21,7 @@ const menuItems = [
   { title: 'Watchlist', href: '/watchlist', icon: Star },
   { title: 'History', href: '/history', icon: History },
   { title: 'AI Learning', href: '/learning', icon: Brain },
-   { title: 'Pricing', href: '/pricing', icon: Crown },        
+  { title: 'Pricing', href: '/pricing', icon: Crown },        
   { title: 'Profile', href: '/profile', icon: User },  
   { title: 'Settings', href: '/settings', icon: Settings },
 ];
@@ -32,6 +33,13 @@ interface MobileSidebarProps {
 export function MobileSidebar({ onClose }: MobileSidebarProps) {
   const pathname = usePathname();
 
+  // 👇 NAYA CODE: Jaise hi pathname (URL) change ho, sidebar close ho jaye
+  useEffect(() => {
+    if (onClose) {
+      onClose();
+    }
+  }, [pathname, onClose]);
+
   return (
     <div className="flex flex-col h-full bg-white dark:bg-slate-900">
       {/* Logo */}
@@ -41,7 +49,7 @@ export function MobileSidebar({ onClose }: MobileSidebarProps) {
         </div>
         <div>
           <h1 className="font-bold text-slate-900 dark:text-white leading-tight">
-            TradeSage
+            MyTrade AI
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">AI Signals</p>
         </div>
@@ -57,7 +65,10 @@ export function MobileSidebar({ onClose }: MobileSidebarProps) {
             <Link
               key={item.href}
               href={item.href}
-              onClick={onClose}
+              // onClick pe onClose call karo (backup ke liye)
+              onClick={() => {
+                if (onClose) onClose(); 
+              }}
               className={cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all',
                 isActive

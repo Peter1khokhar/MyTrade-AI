@@ -33,7 +33,7 @@ export interface ITrade extends Document {
   maxExitTime: Date;
   
   // Status
-  status: 'ACTIVE' | 'CLOSED';
+  status: 'ACTIVE' | 'CLOSED' | 'WIN' |'LOSS';
   
   // Signal metadata (for reference)
   confidence: number;
@@ -110,7 +110,7 @@ const TradeSchema = new Schema<ITrade>(
     
     status: {
       type: String,
-      enum: ['ACTIVE', 'CLOSED'],
+      enum: ['ACTIVE', 'CLOSED', 'WIN', 'LOSS'],
       default: 'ACTIVE',
       index: true,
     },

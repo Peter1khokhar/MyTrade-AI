@@ -42,7 +42,7 @@ export function Sidebar() {
         </div>
         <div>
           <h1 className="font-bold text-slate-900 dark:text-white leading-tight">
-            TradeSage
+            MyTrade AI
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">AI Signals</p>
         </div>

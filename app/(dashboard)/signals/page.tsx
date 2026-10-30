@@ -27,6 +27,8 @@ const PAIRS = {
   'Forex Majors': ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'NZDUSD', 'USDCAD'],
   '🥇 Gold (Delta)': ['XAUTUSD', 'PAXGUSD'],
   '🥈 Silver': ['XAGUSD'],
+  '₿ Crypto': ['BTCUSD', 'ETHUSD'],     
+  '📈 Indices': ['NAS100', 'US30'], 
   'Energy': ['USOIL', 'UKOIL'],
   'Industrial': ['XCUUSD'],
 };

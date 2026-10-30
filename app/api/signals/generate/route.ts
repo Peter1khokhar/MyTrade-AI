@@ -5,11 +5,12 @@ import { GoogleGenAI } from '@google/genai';
 import connectDB from '@/lib/db/connect';
 import Signal from '@/lib/db/models/Signal';
 import Trade from '@/lib/db/models/Trade';
-import { getSingleTick, getOHLC, getOHLCWithVolume } from '@/lib/market/biquote';
+import { getSingleTick, getOHLC, getOHLCWithVolume, getYahooSymbol  } from '@/lib/market/biquote';
 import { analyzeAllIndicators, type OHLCBar } from '@/lib/indicators/technical';
 import { analyzeMarketStructure } from '@/lib/indicators/structure';
 import { getKillzoneInfo, shouldGenerateSignal } from '@/lib/indicators/killzone';
 import { buildICTSMCPrompt } from '@/lib/ai/prompts/ict-smc';
+
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
@@ -21,35 +22,27 @@ const generateSchema = z.object({
 // ═══════════════════════════════════════════════════════════
 // 🔄 FETCH BAR DATA WITH VOLUME (Hybrid: Biquote + Yahoo)
 // ═══════════════════════════════════════════════════════════
-async function fetchBarsWithVolume(
-  pair: string,
-  timeframe: string,
-  limit: number = 100
-): Promise<OHLCBar[]> {
-  // Try Yahoo Finance first for volume data
+async function fetchBarsWithVolume(pair: string, timeframe: string, limit: number = 100): Promise<OHLCBar[]> {
+  // 1. Pehle Yahoo try karo
   try {
-    const yahooSymbol = pair.includes('USD') 
-      ? `${pair.slice(0, 3)}${pair.slice(3)}=X` 
-      : pair;
+    const yahooSymbol = getYahooSymbol(pair);
     const yahooBars = await getOHLCWithVolume(yahooSymbol, timeframe, limit);
-    if (yahooBars && yahooBars.length > 0) {
-      console.log(`   📊 Yahoo data: ${yahooBars.length} bars with volume`);
-      return yahooBars;
-    }
-  } catch (err) {
-    console.log(`   ⚠️ Yahoo failed, using Biquote (no volume)`);
-  }
+    if (yahooBars && yahooBars.length >= 50) return yahooBars; // Kam se kam 50 candles chahiye
+  } catch (err) {}
 
-  // Fallback: Biquote (no volume, but price accurate)
-  const bqBars = await getOHLC(pair, timeframe, limit);
-  return bqBars.map((b: any) => ({
-    time: b.time,
-    open: b.open,
-    high: b.high,
-    low: b.low,
-    close: b.close,
-    volume: b.volume || 0,
-  }));
+  // 2. Agar Yahoo fail ho, to Biquote try karo (sirf Forex/Gold)
+  try {
+    const bqBars = await getOHLC(pair, timeframe, limit);
+    if (bqBars && bqBars.length >= 50) {
+      return bqBars.map((b: any) => ({
+        time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume || 0,
+      }));
+    }
+  } catch (err) {}
+
+  // 3. Agar dono fail ho jayein
+  console.log(`❌ Insufficient data for ${pair} (both Yahoo & Biquote failed)`);
+  return [];
 }
 
 // ═══════════════════════════════════════════════════════════

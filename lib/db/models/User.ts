@@ -129,7 +129,7 @@ const UserSchema = new Schema<IUser>(
     
     watchlist: {
       type: [String],
-      default: ['EURUSD', 'GBPUSD', 'XAUTUSD'],
+      default: ['EURUSD', 'GBPUSD', 'XAUTUSD', 'BTCUSD', 'NAS100'],
     },
     
      // 🆕 Account Status
