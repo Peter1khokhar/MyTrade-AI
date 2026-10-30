@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { LogOut, Menu, Settings, UserCircle, Bell, X } from 'lucide-react'; // X icon add kiya
+import { LogOut, Menu, Settings, UserCircle, Bell, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNotifications } from '@/lib/context/notification-context';
 import {
@@ -152,6 +152,7 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
         </div>
         
         <div className="flex-1 overflow-y-auto">
+          {/* 👇 onClose pass kiya hai */}
           <MobileSidebar onClose={() => setIsMobileMenuOpen(false)} />
         </div>
       </div>

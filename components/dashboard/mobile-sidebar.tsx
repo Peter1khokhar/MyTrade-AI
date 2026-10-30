@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { useEffect } from 'react'; // 👈 NAYA IMPORT
 import {
   LayoutDashboard,
   BarChart3,
@@ -33,13 +32,6 @@ interface MobileSidebarProps {
 export function MobileSidebar({ onClose }: MobileSidebarProps) {
   const pathname = usePathname();
 
-  // 👇 NAYA CODE: Jaise hi pathname (URL) change ho, sidebar close ho jaye
-  useEffect(() => {
-    if (onClose) {
-      onClose();
-    }
-  }, [pathname, onClose]);
-
   return (
     <div className="flex flex-col h-full bg-white dark:bg-slate-900">
       {/* Logo */}
@@ -65,7 +57,7 @@ export function MobileSidebar({ onClose }: MobileSidebarProps) {
             <Link
               key={item.href}
               href={item.href}
-              // onClick pe onClose call karo (backup ke liye)
+              // 👇 Link click hote hi sidebar band hoga
               onClick={() => {
                 if (onClose) onClose(); 
               }}
