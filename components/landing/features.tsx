@@ -1,97 +1,55 @@
-'use client';
+import { BrainCircuit, Clock3, Layers3, LineChart, Send, ShieldCheck } from 'lucide-react';
 
-import { motion } from 'framer-motion';
-import { Target, BarChart3, Brain, ArrowUpRight } from 'lucide-react';
-import { scrollFadeUp, scrollStagger } from '@/lib/landing-animations';
-
-const features = [
+const FEATURES = [
   {
-    icon: Target,
-    title: 'AI-Powered Signals',
-    description:
-      'High-probability trade setups with precise entry, stop-loss, and take-profit levels.',
+    icon: Layers3,
+    title: 'Multi-timeframe structure',
+    body: 'H4 bias, H1 confirmation and M15 entry — break of structure, CHoCH, order blocks, FVGs and liquidity pools detected algorithmically.',
   },
   {
-    icon: BarChart3,
-    title: 'ICT/SMC Analysis',
-    description:
-      'Institutional concepts — Order Blocks, FVGs, Liquidity Sweeps — analyzed in real-time.',
+    icon: BrainCircuit,
+    title: 'AI confluence scoring',
+    body: 'Ten independent factors are scored and combined into a 0–10 quality grade, so you know when a setup is strong — and when to wait.',
   },
   {
-    icon: Brain,
-    title: 'Self-Learning AI',
-    description:
-      'The AI learns from every trade. Performance improves with each signal.',
+    icon: Clock3,
+    title: 'Killzone aware',
+    body: 'Signals know whether London, New York or the overlap is active and penalise setups formed in low-liquidity hours.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Risk built in',
+    body: 'Volatility-based stops and three scaled targets with reward-to-risk shown on every ticket.',
+  },
+  {
+    icon: LineChart,
+    title: 'Automatic trade tracking',
+    body: 'Every signal is monitored until a target, the stop or a timeout — a real, auditable track record.',
+  },
+  {
+    icon: Send,
+    title: 'Telegram alerts',
+    body: 'Get new setups and trade updates pushed to your phone the moment they happen.',
   },
 ];
 
 export function LandingFeatures() {
   return (
-    <section
-      id="features"
-      className="relative py-24 lg:py-32 bg-[#FAFAF7] dark:bg-[#0F0F12] border-t border-[#E5E5E0] dark:border-[#27272A]"
-    >
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        {/* Section header */}
-        <motion.div
-          variants={scrollFadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          className="text-center mb-16"
-        >
-          <p className="text-xs font-medium tracking-widest uppercase text-[#6B7280] dark:text-[#A1A1AA] mb-4">
-            Features
-          </p>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl text-[#1A1A1A] dark:text-white font-light tracking-tight leading-tight max-w-3xl mx-auto">
-            Everything you need to{' '}
-            <span
-              className="italic bg-gradient-to-r from-[#1E40AF] to-[#7C3AED] bg-clip-text text-transparent"
-              style={{ fontFamily: 'var(--font-fancy)', fontWeight: 500 }}
-            >
-              trade
-            </span>{' '}
-            smarter
-          </h2>
-        </motion.div>
-
-        {/* Features grid */}
-        <motion.div
-          variants={scrollStagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
-        >
-          {features.map((feature, i) => {
-            const Icon = feature.icon;
-            return (
-              <motion.div
-                key={i}
-                variants={scrollFadeUp}
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.3 }}
-                className="group relative p-7 rounded-2xl bg-white dark:bg-[#1A1A1F] border border-[#E5E5E0] dark:border-[#27272A] hover:border-[#1E40AF]/30 dark:hover:border-[#60A5FA]/30 transition-all duration-300"
-              >
-                {/* Icon */}
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1E40AF] to-[#7C3AED] flex items-center justify-center mb-5 shadow-lg shadow-[#1E40AF]/10">
-                  <Icon className="w-5 h-5 text-white" strokeWidth={2} />
-                </div>
-
-                {/* Content */}
-                <h3 className="text-base font-medium text-[#1A1A1A] dark:text-white mb-2.5">
-                  {feature.title}
-                </h3>
-                <p className="text-sm text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed font-light">
-                  {feature.description}
-                </p>
-
-                {/* Arrow on hover */}
-                <ArrowUpRight className="absolute top-7 right-7 w-4 h-4 text-[#6B7280] dark:text-[#A1A1AA] opacity-0 group-hover:opacity-100 transition-opacity" />
-              </motion.div>
-            );
-          })}
-        </motion.div>
+    <section className="py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-5 lg:px-8">
+        <div className="max-w-2xl">
+          <p className="eyebrow">Product</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Everything a disciplined trader needs. Nothing they don’t.</h2>
+        </div>
+        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 dark:border-slate-800 dark:bg-slate-800 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="bg-[var(--background)] p-8 transition-colors hover:bg-white dark:hover:bg-slate-900">
+              <f.icon className="size-5 text-blue-600 dark:text-blue-400" strokeWidth={1.8} />
+              <h3 className="mt-5 text-base font-semibold">{f.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">{f.body}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

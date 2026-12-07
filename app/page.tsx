@@ -8,12 +8,12 @@ import { LandingFooter } from '@/components/landing/footer';
 
 export default function HomePage() {
   return (
-    <main className="relative min-h-screen bg-[#FAFAF7] dark:bg-[#0F0F12]">
+    <main className="relative min-h-screen">
       <LandingNavbar />
       <LandingHero />
       <LandingFeatures />
-      <LandingInstruments />
       <LandingStats />
+      <LandingInstruments />
       <LandingCTA />
       <LandingFooter />
     </main>

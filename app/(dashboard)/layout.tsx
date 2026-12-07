@@ -5,11 +5,7 @@ import { Topbar } from '@/components/dashboard/topbar';
 import { NotificationProvider } from '@/lib/context/notification-context';
 import { NotificationToast } from '@/components/dashboard/notification-toast';
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
 
   if (!session) {
@@ -20,14 +16,9 @@ export default async function DashboardLayout({
     <NotificationProvider>
       <div className="min-h-screen">
         <Sidebar />
-        <div className="lg:ml-64">
-          <Topbar
-            userName={session.user?.name}
-            userEmail={session.user?.email}
-          />
-          <main className="p-4 lg:p-6">
-            {children}
-          </main>
+        <div className="lg:pl-64">
+          <Topbar userName={session.user?.name} userEmail={session.user?.email} />
+          <main className="mx-auto w-full max-w-[1400px] px-4 py-6 lg:px-8 lg:py-8">{children}</main>
         </div>
         <NotificationToast />
       </div>

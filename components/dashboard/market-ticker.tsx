@@ -1,9 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { TrendingUp, TrendingDown, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
 
 interface MarketTick {
   symbol: string;
@@ -12,105 +10,82 @@ interface MarketTick {
   changePercent: number;
 }
 
+function formatPrice(p: number) {
+  if (p >= 1000) return p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (p >= 100) return p.toFixed(2);
+  if (p >= 10) return p.toFixed(3);
+  return p.toFixed(5);
+}
+
+function TickItem({ t }: { t: MarketTick }) {
+  const up = t.changePercent >= 0;
+  return (
+    <div className="flex shrink-0 items-center gap-3 border-r border-slate-100 px-5 py-3 dark:border-slate-800/70">
+      <span className="text-xs font-semibold text-slate-900 dark:text-white">{t.symbol}</span>
+      <span className="font-mono text-[13px] text-slate-700 dark:text-slate-300">{formatPrice(t.price)}</span>
+      <span
+        className={cn(
+          'rounded px-1.5 py-0.5 font-mono text-[11px] font-medium',
+          up ? 'bg-green-500/10 text-green-600 dark:text-green-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'
+        )}
+      >
+        {up ? '+' : ''}
+        {t.changePercent.toFixed(2)}%
+      </span>
+    </div>
+  );
+}
+
 export function MarketTicker() {
   const [ticks, setTicks] = useState<MarketTick[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchTicks = async () => {
-    try {
-      const res = await fetch('/api/market/ticker');
-      const data = await res.json();
-
-      if (data.success) {
-        setTicks(data.data);
-      }
-    } catch (error) {
-      console.error('Failed to fetch ticks:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchTicks();
-
-    const interval = setInterval(fetchTicks, 30000);
-    return () => clearInterval(interval);
+    let alive = true;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/market/ticker');
+        const data = await res.json();
+        if (alive && data.success) setTicks(data.data);
+      } catch {
+        /* keep last ticks */
+      } finally {
+        if (alive) setIsLoading(false);
+      }
+    };
+    load();
+    const id = setInterval(load, 30_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
   }, []);
 
   if (isLoading) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center justify-center gap-2"
-      >
-        <Loader2 className="w-4 h-4 animate-spin text-blue-600 dark:text-blue-400" />
-        <span className="text-sm text-slate-600 dark:text-slate-400">
-          Loading market data...
-        </span>
-      </motion.div>
+      <div className="panel flex h-[46px] items-center gap-6 overflow-hidden px-5">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="h-3 w-28 shrink-0 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
+        ))}
+      </div>
     );
   }
 
   if (ticks.length === 0) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-center">
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Market data unavailable
-        </p>
-      </div>
+      <div className="panel px-5 py-3 text-center text-xs text-slate-500">Market data is temporarily unavailable.</div>
     );
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
-    >
-      <div className="flex overflow-x-auto scrollbar-hide">
-        {ticks.map((tick, index) => {
-          const isUp = tick.changePercent >= 0;
-
-          return (
-            <motion.div
-              key={tick.symbol}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.03, duration: 0.3 }}
-              whileHover={{ backgroundColor: 'rgba(59, 130, 246, 0.05)' }}
-              className="flex-shrink-0 px-4 py-3 border-r border-slate-100 dark:border-slate-800 last:border-r-0 min-w-[140px] transition-colors"
-            >
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-xs font-bold text-slate-900 dark:text-white">
-                  {tick.symbol}
-                </span>
-                {isUp ? (
-                  <TrendingUp className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
-                ) : (
-                  <TrendingDown className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
-                )}
-              </div>
-              <div className="font-mono text-sm font-semibold text-slate-900 dark:text-white">
-                {tick.price.toFixed(tick.price > 100 ? 2 : 5)}
-              </div>
-              <div
-                className={cn(
-                  'text-xs font-medium mt-0.5',
-                  isUp
-                    ? 'text-green-600 dark:text-green-400'
-                    : 'text-red-600 dark:text-red-400'
-                )}
-              >
-                {isUp ? '+' : ''}
-                {tick.changePercent.toFixed(2)}%
-              </div>
-            </motion.div>
-          );
-        })}
+    <div className="panel group relative overflow-hidden">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[var(--surface)] to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[var(--surface)] to-transparent" />
+      <div className="flex w-max animate-ticker group-hover:[animation-play-state:paused]">
+        {[...ticks, ...ticks].map((t, i) => (
+          <TickItem key={`${t.symbol}-${i}`} t={t} />
+        ))}
       </div>
-    </motion.div>
+    </div>
   );
 }

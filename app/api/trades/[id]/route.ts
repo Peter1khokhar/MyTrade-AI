@@ -1,3 +1,4 @@
+import { getPipSize } from '@/lib/market/instruments';
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/auth';
 import connectDB from '@/lib/db/connect';
@@ -104,7 +105,12 @@ export async function PATCH(
 
     const { id } = await params;
     const body = await req.json();
-    const { exitPrice, exitReason = 'MANUAL' } = body;
+    // Manual closes are always recorded as MANUAL — outcomes like TP/SL are only set by the monitor.
+    const exitPrice = Number(body?.exitPrice);
+    const exitReason = 'MANUAL' as const;
+    if (!Number.isFinite(exitPrice) || exitPrice <= 0) {
+      return NextResponse.json({ success: false, message: 'A valid exitPrice is required' }, { status: 400 });
+    }
 
     await connectDB();
 
@@ -122,15 +128,17 @@ export async function PATCH(
     }
 
     // Calculate pips result
-    const pipMultiplier = trade.pair.includes('JPY') ? 0.01 : 0.0001;
+    const pipMultiplier = getPipSize(trade.pair);
     const priceDiff = trade.direction === 'BUY'
       ? exitPrice - trade.entryPrice
       : trade.entryPrice - exitPrice;
-    
+    const risk = Math.abs(trade.entryPrice - trade.sl) || 1;
+
     trade.exitPrice = exitPrice;
     trade.exitTime = new Date();
     trade.exitReason = exitReason;
     trade.pipsResult = parseFloat((priceDiff / pipMultiplier).toFixed(1));
+    trade.rResult = parseFloat((priceDiff / risk).toFixed(2));
     trade.status = 'CLOSED';
 
     await trade.save();

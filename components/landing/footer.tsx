@@ -1,74 +1,37 @@
-'use client';
-
 import Link from 'next/link';
-
-const footerLinks = {
-  Product: [
-    { label: 'Features', href: '#features' },
-    { label: 'Instruments', href: '#instruments' },
-    { label: 'Pricing', href: '#' },
-  ],
-  Company: [
-    { label: 'About', href: '#' },
-    { label: 'Contact', href: '#' },
-    { label: 'Blog', href: '#' },
-  ],
-  Legal: [
-    { label: 'Privacy', href: '#' },
-    { label: 'Terms', href: '#' },
-  ],
-};
+import { Logo } from '@/components/brand/logo';
 
 export function LandingFooter() {
   return (
-    <footer className="relative bg-[#FAFAF7] dark:bg-[#0F0F12] border-t border-[#E5E5E0] dark:border-[#27272A]">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
-          {/* Brand */}
-          <div className="col-span-2">
-            <Link href="/" className="flex items-center gap-2.5 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1E40AF] to-[#7C3AED] flex items-center justify-center">
-                <span className="text-white text-sm font-bold">M</span>
-              </div>
-              <span className="text-base font-semibold text-[#1A1A1A] dark:text-white tracking-tight">
-                MyTrade <span className="text-[#6B7280] dark:text-[#A1A1AA] font-normal">AI</span>
-              </span>
-            </Link>
-            <p className="text-sm text-[#6B7280] dark:text-[#A1A1AA] font-light max-w-xs leading-relaxed">
-              AI-powered Forex trading signals with institutional-grade ICT/SMC analysis.
-            </p>
+    <footer className="border-t border-slate-200 dark:border-slate-800">
+      <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
+        <div className="flex flex-col justify-between gap-8 md:flex-row">
+          <div className="max-w-sm">
+            <Logo />
+            <p className="mt-4 text-sm text-slate-500">AI-assisted market analysis for Forex, Metals, Crypto and Indices.</p>
           </div>
-
-          {/* Links */}
-          {Object.entries(footerLinks).map(([category, links]) => (
-            <div key={category}>
-              <h4 className="text-xs font-medium uppercase tracking-widest text-[#1A1A1A] dark:text-white mb-4">
-                {category}
-              </h4>
-              <ul className="space-y-2.5">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <a
-                      href={link.href}
-                      className="text-sm text-[#6B7280] dark:text-[#A1A1AA] hover:text-[#1A1A1A] dark:hover:text-white transition-colors font-light"
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+          <div className="grid grid-cols-2 gap-10 text-sm sm:grid-cols-3">
+            <div className="space-y-2.5">
+              <p className="font-medium">Product</p>
+              <a href="#product" className="block text-slate-500 hover:text-slate-900 dark:hover:text-white">Overview</a>
+              <a href="#how" className="block text-slate-500 hover:text-slate-900 dark:hover:text-white">How it works</a>
+              <a href="#instruments" className="block text-slate-500 hover:text-slate-900 dark:hover:text-white">Markets</a>
             </div>
-          ))}
+            <div className="space-y-2.5">
+              <p className="font-medium">Account</p>
+              <Link href="/login" className="block text-slate-500 hover:text-slate-900 dark:hover:text-white">Sign in</Link>
+              <Link href="/register" className="block text-slate-500 hover:text-slate-900 dark:hover:text-white">Create account</Link>
+              <Link href="/pricing" className="block text-slate-500 hover:text-slate-900 dark:hover:text-white">Plans</Link>
+            </div>
+          </div>
         </div>
-
-        {/* Bottom */}
-        <div className="pt-8 border-t border-[#E5E5E0] dark:border-[#27272A] flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] font-light">
-            © 2026 MyTrade AI. All rights reserved.
+        <div className="mt-12 border-t border-slate-200 pt-6 text-xs leading-relaxed text-slate-500 dark:border-slate-800">
+          <p>
+            Risk disclosure: trading foreign exchange, commodities, cryptocurrencies and indices on margin carries a high level of risk and may not be
+            suitable for all investors. Signals are AI-generated analysis for educational purposes and are not financial advice. Past performance is
+            not indicative of future results.
           </p>
-          <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] font-light">
-            Not financial advice. Do your own research.
-          </p>
+          <p className="mt-3">© {new Date().getFullYear()} MyTrade AI. All rights reserved.</p>
         </div>
       </div>
     </footer>

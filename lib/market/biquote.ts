@@ -98,35 +98,88 @@ export async function getMultipleTicks(symbols: string[]): Promise<MarketTick[]>
 export async function getOHLC(symbol: string, interval = '15m', limit = 100): Promise<any[]> {
   try {
     const deltaPair = getDeltaPair(symbol);
-    const bars: any = await (bq as any).ohlc(deltaPair, { interval: interval as any, limit });
-    return bars || [];
+    const bars: any[] = (await (bq as any).ohlc(deltaPair, { interval: interval as any, limit })) || [];
+    // Biquote returns `openTime` (ISO) — normalise to unix seconds in `time`, drop the forming bar.
+    return bars
+      .filter((b) => !b.isOpen)
+      .map((b) => ({
+        time: b.time ?? Math.floor(new Date(b.openTime).getTime() / 1000),
+        open: b.open, high: b.high, low: b.low, close: b.close,
+        volume: b.volume || b.tickVolume || 0,
+      }))
+      .filter((b) => Number.isFinite(b.time) && b.close != null);
   } catch (error) {
     console.error(`❌ Error fetching OHLC for ${symbol}:`, error);
     return [];
   }
 }
 
+// Yahoo has no 4h interval — 4h bars are built from 1h bars.
+// Ranges are chosen to return comfortably more than 100 bars for each interval.
+const YAHOO_RANGE: Record<string, { interval: string; range: string }> = {
+  '5m': { interval: '5m', range: '1mo' },
+  '15m': { interval: '15m', range: '10d' },
+  '30m': { interval: '30m', range: '1mo' },
+  '1h': { interval: '60m', range: '3mo' },
+  '4h': { interval: '60m', range: '6mo' },
+  '1d': { interval: '1d', range: '2y' },
+  '1wk': { interval: '1wk', range: '5y' },
+  '1mo': { interval: '1mo', range: '10y' },
+};
+
+export const INTERVAL_SECONDS: Record<string, number> = {
+  '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1wk': 604800, '1mo': 2592000,
+};
+
+function aggregateBars(bars: any[], bucketSeconds: number): any[] {
+  const out: any[] = [];
+  for (const b of bars) {
+    const bucket = Math.floor(b.time / bucketSeconds) * bucketSeconds;
+    const last = out[out.length - 1];
+    if (last && last.time === bucket) {
+      last.high = Math.max(last.high, b.high);
+      last.low = Math.min(last.low, b.low);
+      last.close = b.close;
+      last.volume += b.volume || 0;
+    } else {
+      out.push({ time: bucket, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume || 0 });
+    }
+  }
+  return out;
+}
+
+/** Drop the still-forming last candle so indicators only see closed bars. */
+export function closedBarsOnly<T extends { time?: number }>(bars: T[], interval: string, nowSec = Date.now() / 1000): T[] {
+  const len = INTERVAL_SECONDS[interval];
+  if (!len || bars.length === 0) return bars;
+  const last = bars[bars.length - 1];
+  if (last.time !== undefined && last.time + len > nowSec) return bars.slice(0, -1);
+  return bars;
+}
+
 export async function getOHLCWithVolume(symbol: string, interval = '15m', limit = 100): Promise<any[]> {
   try {
     const yahooSymbol = getYahooSymbol(symbol);
-    const yahooInterval = interval === '15m' ? '15m' : interval;
-    const range = interval === '15m' ? '5d' : '1mo'; // Range badha di taaki 100 candles mil sakein
-    
-    const url = `https://query2.finance.yahoo.com/v8/finance/chart/${yahooSymbol}?interval=${yahooInterval}&range=${range}`;
-    const response = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    const cfg = YAHOO_RANGE[interval] ?? { interval, range: '1mo' };
+
+    const url = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?interval=${cfg.interval}&range=${cfg.range}`;
+    const response = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, cache: 'no-store' });
     const data = await response.json();
-    
-    if (!data.chart.result || !data.chart.result[0]) return []; // Null check
-    
-    const result = data.chart.result[0];
-    const quote = result.indicators.quote[0];
-    
-    if (!quote || !result.timestamp) return []; // Data missing check
-    
-    return result.timestamp.map((ts: number, i: number) => ({
-      time: ts, open: quote.open[i], high: quote.high[i],
-      low: quote.low[i], close: quote.close[i], volume: quote.volume[i] || 0,
-    })).filter((b: any) => b.close !== null && b.close !== undefined);
+
+    const result = data?.chart?.result?.[0];
+    const quote = result?.indicators?.quote?.[0];
+    if (!quote || !result.timestamp) return [];
+
+    let bars = result.timestamp
+      .map((ts: number, i: number) => ({
+        time: ts, open: quote.open[i], high: quote.high[i],
+        low: quote.low[i], close: quote.close[i], volume: quote.volume?.[i] || 0,
+      }))
+      .filter((b: any) => b.close != null && b.open != null && b.high != null && b.low != null);
+
+    if (interval === '4h') bars = aggregateBars(bars, 4 * 3600);
+
+    return bars.slice(-limit);
   } catch (error) {
     console.error(`❌ Yahoo OHLC Error for ${symbol}:`, error);
     return [];

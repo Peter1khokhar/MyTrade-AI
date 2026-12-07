@@ -24,7 +24,12 @@ export interface ITrade extends Document {
   exitTime?: Date;
   exitReason?: 'TP1_HIT' | 'TP2_HIT' | 'TP3_HIT' | 'SL_HIT' | 'TIMEOUT' | 'MANUAL';
   pipsResult?: number;
-  
+  /** Result in multiples of initial risk (−1 = full stop-out) */
+  rResult?: number;
+  /** Highest target reached (0–3) */
+  targetsHit?: number;
+  lastCheckedAt?: Date;
+
   // MFE/MAE tracking
   mfe: number;   // Maximum Favourable Excursion (best profit seen)
   mae: number;   // Maximum Adverse Excursion (worst loss seen)
@@ -93,7 +98,10 @@ const TradeSchema = new Schema<ITrade>(
       enum: ['TP1_HIT', 'TP2_HIT', 'TP3_HIT', 'SL_HIT', 'TIMEOUT', 'MANUAL'],
     },
     pipsResult: Number,
-    
+    rResult: Number,
+    targetsHit: { type: Number, default: 0 },
+    lastCheckedAt: Date,
+
     mfe: {
       type: Number,
       default: 0,

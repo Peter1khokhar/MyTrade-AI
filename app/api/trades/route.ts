@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { auth } from '@/lib/auth/auth';
 import connectDB from '@/lib/db/connect';
 import Trade from '@/lib/db/models/Trade';
 import Signal from '@/lib/db/models/Signal';
+import { refreshUserTrades } from '@/lib/trades/monitor';
 
 // ═══════════════════════════════════════════════════════════
 // GET - Fetch user's trades (with filters)
@@ -19,6 +21,9 @@ export async function GET(req: Request) {
     }
 
     await connectDB();
+
+    // Settle this user's open trades from candle history before reporting (throttled to once per 2 min).
+    await refreshUserTrades(session.user.id);
 
     const { searchParams } = new URL(req.url);
     const status = searchParams.get('status'); // ACTIVE | CLOSED | all
@@ -53,7 +58,18 @@ export async function GET(req: Request) {
         status: 'CLOSED',
         exitReason: 'SL_HIT'
       }),
+      totalR: 0,
+      avgR: null as number | null,
     };
+
+    const rAgg = await Trade.aggregate([
+      { $match: { userId: new mongoose.Types.ObjectId(session.user.id), status: 'CLOSED', rResult: { $type: 'number' } } },
+      { $group: { _id: null, total: { $sum: '$rResult' }, avg: { $avg: '$rResult' } } },
+    ]);
+    if (rAgg[0]) {
+      stats.totalR = Number(rAgg[0].total.toFixed(2));
+      stats.avgR = Number(rAgg[0].avg.toFixed(2));
+    }
 
     return NextResponse.json({
       success: true,

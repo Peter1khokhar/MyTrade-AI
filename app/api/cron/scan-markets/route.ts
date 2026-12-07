@@ -3,14 +3,14 @@ import connectDB from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
 import Signal from '@/lib/db/models/Signal';
 import Notification from '@/lib/db/models/Notification';
-import { getSingleTick, getOHLC, getOHLCWithVolume, getYahooSymbol, SUPPORTED_PAIRS } from '@/lib/market/biquote';
-import { analyzeAllIndicators, type OHLCBar } from '@/lib/indicators/technical';
-import { analyzeMarketStructure } from '@/lib/indicators/structure';
+import { SUPPORTED_PAIRS } from '@/lib/market/biquote';
 import { getKillzoneInfo, shouldGenerateSignal } from '@/lib/indicators/killzone';
-import { buildICTSMCPrompt } from '@/lib/ai/prompts/ict-smc';
-import { GoogleGenAI } from '@google/genai';
+import { runSignalEngine, toSignalDoc, type EngineResult } from '@/lib/ai/signal-engine';
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+export const maxDuration = 300;
+
+const SCAN_TIMEFRAME = '15m' as const;
+const AUTO_MIN_QUALITY = Number(process.env.SCANNER_MIN_QUALITY ?? 7);
 
 async function sendTelegramMessage(chatId: string, message: string) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -22,137 +22,96 @@ async function sendTelegramMessage(chatId: string, message: string) {
       body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: 'HTML' }),
     });
     return res.ok;
-  } catch (error) { return false; }
+  } catch {
+    return false;
+  }
 }
 
-async function fetchBarsWithVolume(pair: string, timeframe: string, limit = 100): Promise<OHLCBar[]> {
-  try {
-    const yahooBars = await getOHLCWithVolume(pair, timeframe, limit);
-    if (yahooBars && yahooBars.length > 0) return yahooBars;
-  } catch (err) {}
-  
-  const bqBars = await getOHLC(pair, timeframe, limit);
-  return bqBars.map((b: any) => ({
-    time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume || 0,
-  }));
+function escapeHtml(s: string) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 export async function GET(req: Request) {
   try {
-    const authHeader = req.headers.get('authorization');
-    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     await connectDB();
 
     const killzone = getKillzoneInfo();
-    const zoneCheck = shouldGenerateSignal(true); 
-    
-    if (!zoneCheck.allowed) {
+    if (!shouldGenerateSignal(true).allowed) {
       return NextResponse.json({ success: true, message: 'Outside killzone — no scanning', session: killzone.currentSession });
     }
 
-    const users = await User.find({ isActive: true });
-    let totalScanned = 0, signalsGenerated = 0;
+    // 1) Analyse every market ONCE — the analysis is identical for every user.
+    const setups: EngineResult[] = [];
+    for (const pair of SUPPORTED_PAIRS) {
+      try {
+        const r = await runSignalEngine({ pair, timeframe: SCAN_TIMEFRAME, minQuality: AUTO_MIN_QUALITY });
+        if (r.signal !== 'HOLD' && r.levels) setups.push(r);
+      } catch (error) {
+        console.error(`[scan] ${pair}:`, error instanceof Error ? error.message : error);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
 
-    for (const user of users) {
-      // 👇 SAARE PAIRS SCAN KARO (User ki watchlist nahi)
-      const watchlist = SUPPORTED_PAIRS.map((pair) => ({
-        pair: pair,
-        timeframe: '15m',
-        isActive: true
-      }));
-      
-      for (const item of watchlist) {
-        totalScanned++;
-        const { pair, timeframe } = item;
+    // 2) Fan the qualifying setups out to users.
+    const users = setups.length ? await User.find({ isActive: true }) : [];
+    let delivered = 0;
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
 
-        try {
-          const tick = await getSingleTick(pair);
-          if (!tick) continue;
+    for (const r of setups) {
+      const l = r.levels!;
+      const doc = toSignalDoc(r);
+      for (const user of users) {
+        const dup = await Signal.findOne({ userId: user._id, pair: r.pair, signal: r.signal, createdAt: { $gte: oneHourAgo } });
+        if (dup) continue;
 
-          const [barsH4, barsH1, barsM15] = await Promise.all([
-            fetchBarsWithVolume(pair, '4h', 100),
-            fetchBarsWithVolume(pair, '1h', 100),
-            fetchBarsWithVolume(pair, '15m', 100),
-          ]);
+        await Signal.create({ userId: user._id, ...doc });
+        await Notification.create({
+          userId: user._id,
+          type: 'signal',
+          title: `${r.signal} ${r.pair} · quality ${r.qualityScore}/10`,
+          message: `${r.verdict.strategy} on ${r.pair} (${SCAN_TIMEFRAME}) — ${r.confidence}% confidence.`,
+          isRead: false,
+          pair: r.pair,
+          signal: r.signal,
+          confidence: r.confidence,
+          entryPrice: l.entry,
+          stopLoss: l.stopLoss,
+          takeProfit: l.takeProfit1,
+          timeframe: SCAN_TIMEFRAME,
+          strategy: r.verdict.strategy,
+          reason: r.verdict.reason,
+          confluenceScore: `${r.qualityScore}/10`,
+        });
+        delivered++;
 
-          if (!barsM15 || barsM15.length < 50) continue;
-
-          const indH4 = analyzeAllIndicators(barsH4);
-          const indH1 = analyzeAllIndicators(barsH1);
-          const indM15 = analyzeAllIndicators(barsM15);
-          const structH4 = analyzeMarketStructure(barsH4);
-          const structH1 = analyzeMarketStructure(barsH1);
-          const structM15 = analyzeMarketStructure(barsM15);
-
-          const prompt = buildICTSMCPrompt({
-            pair, timeframe, currentPrice: tick.price, previousClose: tick.price - tick.change,
-            h4: { ...indH4, structure: structH4 }, h1: { ...indH1, structure: structH1 }, m15: { ...indM15, structure: structM15 },
-            killzone,
-          });
-
-          const response = await ai.models.generateContent({
-            model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-            contents: prompt,
-            config: { responseMimeType: 'application/json', temperature: 0.2 },
-          });
-
-          const aiText = response.text || '';
-          const jsonMatch = aiText.match(/\{[\s\S]*\}/);
-          if (!jsonMatch) continue;
-
-          const aiSignal = JSON.parse(jsonMatch[0]);
-
-          if ((aiSignal.signal === 'BUY' || aiSignal.signal === 'SELL') && aiSignal.qualityScore >= 7) {
-            // Spam Protection
-            const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-            const existingSignal = await Signal.findOne({ userId: user._id, pair, signal: aiSignal.signal, createdAt: { $gte: oneHourAgo } });
-            if (existingSignal) continue;
-
-            signalsGenerated++;
-            console.log(`[CRON] 🎯 High-quality signal: ${pair} ${aiSignal.signal}`);
-
-            await Signal.create({
-              userId: user._id, pair, timeframe, signal: aiSignal.signal, confidence: aiSignal.confidence,
-              qualityScore: aiSignal.qualityScore, entryPrice: aiSignal.entryPrice, stopLoss: aiSignal.stopLoss,
-              takeProfit1: aiSignal.takeProfit1, takeProfit2: aiSignal.takeProfit2, takeProfit3: aiSignal.takeProfit3,
-              reason: aiSignal.reason, strategy: aiSignal.strategy, bestTimeToEnter: aiSignal.bestTimeToEnter,
-              marketData: { currentPrice: tick.price, session: killzone.currentSession },
-            });
-
-            await Notification.create({
-              userId: user._id, type: 'signal', title: `${aiSignal.signal} Signal: ${pair}`,
-              message: `AI detected a ${aiSignal.signal} setup on ${pair} with ${aiSignal.confidence}% confidence.`,
-              isRead: false, pair, signal: aiSignal.signal, confidence: aiSignal.confidence,
-              entryPrice: aiSignal.entryPrice, stopLoss: aiSignal.stopLoss, takeProfit: aiSignal.takeProfit1,
-              timeframe, strategy: aiSignal.strategy, reason: aiSignal.reason, confluenceScore: `${aiSignal.qualityScore}/10`,
-            });
-
-            if (user.telegramChatId) {
-              const tgMessage = `
-🚨 <b>MYTRADE AI SIGNAL</b> 🚨
-<b>Pair:</b> ${pair}
-<b>Direction:</b> ${aiSignal.signal === 'BUY' ? '🟢 BUY' : '🔴 SELL'}
-<b>Quality:</b> ${aiSignal.qualityScore}/10 ⭐
-<b>Entry:</b> ${aiSignal.entryPrice}
-<b>SL:</b> ${aiSignal.stopLoss}
-<b>TP1:</b> ${aiSignal.takeProfit1}
-<b>Reason:</b> ${aiSignal.reason}`.trim();
-
-              await sendTelegramMessage(user.telegramChatId, tgMessage);
-            }
-          }
-        } catch (error) {
-          console.error(`[CRON] Error scanning ${pair}:`, error);
+        if (user.telegramChatId) {
+          const msg = [
+            `<b>MyTrade AI · ${r.signal === 'BUY' ? '🟢 LONG' : '🔴 SHORT'} ${r.pair}</b> (${SCAN_TIMEFRAME})`,
+            `Quality <b>${r.qualityScore}/10</b> · Confidence ${r.confidence}%`,
+            `Entry ${l.entry}`,
+            `Stop ${l.stopLoss}`,
+            `TP1 ${l.takeProfit1} (${l.rr[0]}R) · TP2 ${l.takeProfit2} (${l.rr[1]}R) · TP3 ${l.takeProfit3} (${l.rr[2]}R)`,
+            '',
+            escapeHtml(r.verdict.reason),
+          ].join('\n');
+          await sendTelegramMessage(user.telegramChatId, msg);
         }
-        await new Promise((resolve) => setTimeout(resolve, 500));
       }
     }
 
-    return NextResponse.json({ success: true, message: 'Scan completed', totalScanned, signalsGenerated });
+    return NextResponse.json({
+      success: true,
+      message: 'Scan completed',
+      marketsScanned: SUPPORTED_PAIRS.length,
+      setupsFound: setups.map((s) => `${s.pair} ${s.signal} q${s.qualityScore}`),
+      delivered,
+    });
   } catch (error) {
+    console.error('[scan] failed:', error);
     return NextResponse.json({ success: false, error: 'Scan failed' }, { status: 500 });
   }
 }

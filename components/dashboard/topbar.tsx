@@ -1,11 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { signOut } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { LogOut, Menu, Settings, UserCircle, Bell, X } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { LogOut, Menu, Settings, UserRound, Bell, X, Zap } from 'lucide-react';
 import { useNotifications } from '@/lib/context/notification-context';
 import {
   DropdownMenu,
@@ -14,10 +13,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Logo } from '@/components/brand/logo';
 import { MobileSidebar } from './mobile-sidebar';
 import { ThemeToggle } from './theme-toggle';
-import { SuccessAnimation } from '@/components/ui/success-animation';
+import { SessionStatus } from './session-status';
+import { findNavItem } from './nav-config';
+import { cn } from '@/lib/utils';
 
 interface TopbarProps {
   userName?: string | null;
@@ -26,22 +27,25 @@ interface TopbarProps {
 
 export function Topbar({ userName, userEmail }: TopbarProps) {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
-  const [showGoodbye, setShowGoodbye] = useState(false);
-  
-  // 👇 State for Mobile Sidebar
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  
+  const pathname = usePathname();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const { unreadCount } = useNotifications();
 
+  const current = findNavItem(pathname);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
+
   const handleLogout = async () => {
-    setIsLoading(true);
-    setShowGoodbye(true);
-    setTimeout(async () => {
-      await signOut({ redirect: false });
-      router.push('/login');
-      router.refresh();
-    }, 1200);
+    setIsLoggingOut(true);
+    await signOut({ redirect: false });
+    router.push('/login');
+    router.refresh();
   };
 
   const initials = userName
@@ -50,111 +54,114 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
 
   return (
     <>
-      <SuccessAnimation show={showGoodbye} message="Goodbye! See you soon 👋" />
-
-      <header className="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30 transition-colors">
-        {/* Left - Mobile Menu Button */}
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={() => setIsMobileMenuOpen(true)}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-[color-mix(in_oklab,var(--background)_82%,transparent)] px-4 backdrop-blur-xl dark:border-slate-800/80 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="inline-flex size-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
+            aria-label="Open navigation"
           >
-            <Menu className="w-5 h-5 text-slate-700 dark:text-slate-300" />
+            <Menu className="size-5" />
           </button>
-
-          {/* Logo for mobile */}
-          <div className="flex lg:hidden items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center text-white text-sm">
-              💱
-            </div>
-            <span className="font-bold text-slate-900 dark:text-white">
-              TradeSage
-            </span>
+          <div className="lg:hidden">
+            <Logo href="/dashboard" />
+          </div>
+          <div className="hidden min-w-0 lg:block">
+            <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{current?.title ?? 'MyTrade AI'}</p>
+            {current?.description && <p className="truncate text-xs text-slate-500">{current.description}</p>}
           </div>
         </div>
 
-        {/* Right - Theme Toggle + User Menu */}
-        <div className="flex items-center gap-2 lg:gap-3">
-          <Link href="/notifications">
-            <button className="relative inline-flex items-center justify-center w-10 h-10 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-              <Bell className="w-5 h-5 text-slate-700 dark:text-slate-300" />
-              {unreadCount > 0 && (
-                <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: [1, 1.15, 1] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-lg"
-                >
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </motion.span>
-              )}
-            </button>
+        <div className="flex items-center gap-1.5 lg:gap-2">
+          <SessionStatus />
+
+          <Link
+            href="/signals"
+            className="hidden h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-[13px] font-medium text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200 sm:inline-flex"
+          >
+            <Zap className="size-3.5" strokeWidth={2.2} />
+            New signal
           </Link>
-          
+
+          <Link
+            href="/notifications"
+            className="relative inline-flex size-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+            aria-label={`Notifications${unreadCount ? ` (${unreadCount} unread)` : ''}`}
+          >
+            <Bell className="size-[18px]" strokeWidth={1.9} />
+            {unreadCount > 0 && (
+              <span className="absolute right-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-semibold leading-4 text-white ring-2 ring-[var(--background)]">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </Link>
+
           <ThemeToggle />
 
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center gap-2 p-1 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors outline-none cursor-pointer">
-              <Avatar className="w-9 h-9 bg-gradient-to-br from-blue-600 to-purple-600">
-                <AvatarFallback className="bg-transparent text-white font-semibold text-sm">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-              <div className="hidden md:block text-left">
-                <p className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">
-                  {userName || 'User'}
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-tight">
-                  {userEmail}
-                </p>
-              </div>
+            <DropdownMenuTrigger className="ml-1 flex cursor-pointer items-center gap-2.5 rounded-lg p-1 outline-none transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-xs font-semibold text-white">
+                {initials}
+              </span>
+              <span className="hidden pr-1 text-left xl:block">
+                <span className="block max-w-[160px] truncate text-[13px] font-medium leading-tight text-slate-900 dark:text-white">
+                  {userName || 'Trader'}
+                </span>
+                <span className="block max-w-[160px] truncate text-[11px] leading-tight text-slate-500">{userEmail}</span>
+              </span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
+              <div className="px-2 py-1.5 xl:hidden">
+                <p className="truncate text-sm font-medium">{userName || 'Trader'}</p>
+                <p className="truncate text-xs text-slate-500">{userEmail}</p>
+              </div>
+              <DropdownMenuSeparator className="xl:hidden" />
               <DropdownMenuItem onClick={() => router.push('/profile')}>
-                <UserCircle className="w-4 h-4 mr-2" /> My Profile
+                <UserRound className="mr-2 size-4" /> Profile
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push('/settings')}>
-                <Settings className="w-4 h-4 mr-2" /> Settings
+                <Settings className="mr-2 size-4" /> Settings
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout} disabled={isLoading} className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/30">
-                <LogOut className="w-4 h-4 mr-2" /> {isLoading ? 'Logging out...' : 'Logout'}
+              <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut} className="text-red-600 focus:text-red-600 dark:text-red-400">
+                <LogOut className="mr-2 size-4" /> {isLoggingOut ? 'Signing out…' : 'Sign out'}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </header>
 
-      {/* 🚀 CUSTOM MOBILE SIDEBAR (No shadcn, No Bugs) */}
-      
-      {/* Dark Backdrop */}
-      <div 
-        className={`fixed inset-0 bg-black/60 z-40 lg:hidden transition-opacity duration-300 ${
-          isMobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-        onClick={() => setIsMobileMenuOpen(false)}
+      {/* Mobile drawer */}
+      <div
+        className={cn(
+          'fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden',
+          mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+        )}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden
       />
-
-      {/* Sliding Panel */}
-      <div 
-        className={`fixed inset-y-0 left-0 w-72 bg-white dark:bg-slate-900 z-50 lg:hidden shadow-2xl transition-transform duration-300 ease-in-out flex flex-col ${
-          isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+      <div
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-[var(--background)] shadow-2xl transition-transform duration-300 ease-out dark:border-slate-800 lg:hidden',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        )}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation"
       >
-        <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800">
-          <span className="font-bold text-lg text-slate-900 dark:text-white">Menu</span>
-          <button 
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
+          <Logo href="/dashboard" />
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            className="inline-flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            aria-label="Close navigation"
           >
-            <X className="w-5 h-5" />
+            <X className="size-5" />
           </button>
         </div>
-        
-        <div className="flex-1 overflow-y-auto">
-          {/* 👇 onClose pass kiya hai */}
-          <MobileSidebar onClose={() => setIsMobileMenuOpen(false)} />
-        </div>
+        <MobileSidebar onClose={() => setMobileOpen(false)} />
       </div>
     </>
   );

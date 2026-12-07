@@ -1,198 +1,153 @@
+// ═══════════════════════════════════════════════════════════
+// Trade monitor — replays candles since entry for every open trade,
+// so outcomes are correct no matter how rarely this runs.
+// ═══════════════════════════════════════════════════════════
+
 import connectDB from '@/lib/db/connect';
 import Trade from '@/lib/db/models/Trade';
-import { getSingleTick } from '@/lib/market/biquote';
+import Notification from '@/lib/db/models/Notification';
+import { getCandlesSince } from '@/lib/market/candles';
+import { getPipSize, getPricePrecision } from '@/lib/market/instruments';
+import { evaluateTrade, type EvalBar } from '@/lib/trades/evaluate';
 
-// ═══════════════════════════════════════════════════════════
-// 🎯 Check if trade should be closed
-// ═══════════════════════════════════════════════════════════
-interface TradeCheckResult {
-  shouldClose: boolean;
-  exitReason?: 'TP1_HIT' | 'TP2_HIT' | 'TP3_HIT' | 'SL_HIT' | 'TIMEOUT';
-  exitPrice?: number;
+export interface MonitorSummary {
+  checked: number;
+  closed: number;
+  repaired: number;
+  skippedPairs: string[];
 }
 
-function checkTradeConditions(trade: any, currentPrice: number): TradeCheckResult {
-  const isBuy = trade.direction === 'BUY';
-  
-  // Calculate max time reached
-  const now = new Date();
-  const isTimeout = now >= new Date(trade.maxExitTime);
-  
-  // For BUY trades: TP above entry, SL below entry
-  // For SELL trades: TP below entry, SL above entry
-  
-  if (isBuy) {
-    // Check SL first (safer)
-    if (currentPrice <= trade.sl) {
-      return { shouldClose: true, exitReason: 'SL_HIT', exitPrice: trade.sl };
+const LABEL: Record<string, string> = {
+  TP1_HIT: 'Target 1 hit',
+  TP2_HIT: 'Target 2 hit',
+  TP3_HIT: 'Target 3 hit',
+  SL_HIT: 'Stopped out',
+  TIMEOUT: 'Timed out',
+};
+
+/**
+ * @param opts.userId limit to one user's trades (used for on-demand refresh)
+ */
+export async function monitorActiveTrades(opts: { userId?: string; notify?: boolean } = {}): Promise<MonitorSummary> {
+  await connectDB();
+
+  const scope = opts.userId ? { userId: opts.userId } : {};
+  // Also repair trades closed by the old monitor, which set WIN/LOSS without an exitReason
+  // and so were never counted in win-rate stats.
+  const trades = await Trade.find({
+    ...scope,
+    $or: [{ status: 'ACTIVE' }, { status: { $in: ['WIN', 'LOSS'] }, exitReason: { $exists: false } }],
+  });
+
+  const summary: MonitorSummary = { checked: 0, closed: 0, repaired: 0, skippedPairs: [] };
+  if (trades.length === 0) return summary;
+
+  // One candle fetch per pair, covering its oldest open trade.
+  const byPair = new Map<string, typeof trades>();
+  for (const t of trades) byPair.set(t.pair, [...(byPair.get(t.pair) ?? []), t]);
+
+  for (const [pair, list] of byPair) {
+    const resumeSec = (t: (typeof list)[number]) =>
+      t.status === 'ACTIVE' && t.lastCheckedAt ? new Date(t.lastCheckedAt).getTime() / 1000 : new Date(t.entryTime).getTime() / 1000;
+    const fromSec = Math.min(...list.map(resumeSec));
+    let bars: EvalBar[] = [];
+    let barSeconds = 300;
+    try {
+      ({ bars, barSeconds } = await getCandlesSince(pair, fromSec));
+    } catch (e) {
+      console.error(`[monitor] candles failed for ${pair}:`, e);
     }
-    // Check TP3 (best case)
-    if (currentPrice >= trade.tp3) {
-      return { shouldClose: true, exitReason: 'TP3_HIT', exitPrice: trade.tp3 };
+    if (bars.length === 0) {
+      summary.skippedPairs.push(pair);
+      continue;
     }
-    // Check TP2
-    if (currentPrice >= trade.tp2) {
-      return { shouldClose: true, exitReason: 'TP2_HIT', exitPrice: trade.tp2 };
-    }
-    // Check TP1
-    if (currentPrice >= trade.tp1) {
-      return { shouldClose: true, exitReason: 'TP1_HIT', exitPrice: trade.tp1 };
-    }
-  } else {
-    // SELL trade
-    // Check SL first
-    if (currentPrice >= trade.sl) {
-      return { shouldClose: true, exitReason: 'SL_HIT', exitPrice: trade.sl };
-    }
-    // Check TP3
-    if (currentPrice <= trade.tp3) {
-      return { shouldClose: true, exitReason: 'TP3_HIT', exitPrice: trade.tp3 };
-    }
-    // Check TP2
-    if (currentPrice <= trade.tp2) {
-      return { shouldClose: true, exitReason: 'TP2_HIT', exitPrice: trade.tp2 };
-    }
-    // Check TP1
-    if (currentPrice <= trade.tp1) {
-      return { shouldClose: true, exitReason: 'TP1_HIT', exitPrice: trade.tp1 };
+
+    const pip = getPipSize(pair);
+    const digits = getPricePrecision(pair);
+
+    for (const trade of list) {
+      summary.checked++;
+      const legacy = trade.status !== 'ACTIVE';
+
+      // Never decide a trade from candles that start after its entry — part of its life would be invisible.
+      const startSec = resumeSec(trade);
+      if (bars[0].time > startSec) {
+        if (!summary.skippedPairs.includes(pair)) summary.skippedPairs.push(pair);
+        continue;
+      }
+
+      const res = evaluateTrade(
+        {
+          direction: trade.direction,
+          entryPrice: trade.entryPrice,
+          sl: trade.sl,
+          tp1: trade.tp1,
+          tp2: trade.tp2,
+          tp3: trade.tp3,
+          entryTime: new Date(trade.entryTime),
+          maxExitTime: new Date(trade.maxExitTime),
+        },
+        bars,
+        barSeconds,
+        Date.now(),
+        !legacy && trade.lastCheckedAt
+          ? { fromSec: startSec, targetsHit: trade.targetsHit ?? 0, mfePrice: (trade.mfe ?? 0) * pip, maePrice: (trade.mae ?? 0) * pip }
+          : undefined
+      );
+
+      trade.mfe = Number((res.mfePrice / pip).toFixed(1));
+      trade.mae = Number((res.maePrice / pip).toFixed(1));
+      trade.targetsHit = res.targetsHit;
+      trade.lastCheckedAt = new Date(res.evaluatedUntil * 1000);
+
+      if (res.closed && res.exitReason && res.exitPrice !== undefined) {
+        const s = trade.direction === 'BUY' ? 1 : -1;
+        trade.status = 'CLOSED';
+        trade.exitReason = res.exitReason;
+        trade.exitPrice = Number(res.exitPrice.toFixed(digits));
+        trade.exitTime = res.exitTime;
+        trade.pipsResult = Number(((s * (res.exitPrice - trade.entryPrice)) / pip).toFixed(1));
+        trade.rResult = res.rMultiple;
+        await trade.save();
+
+        if (legacy) summary.repaired++;
+        else summary.closed++;
+
+        if (!legacy && opts.notify !== false) {
+          const win = res.exitReason.startsWith('TP');
+          await Notification.create({
+            userId: trade.userId,
+            type: 'trade_closed',
+            title: `${LABEL[res.exitReason]} · ${trade.pair} ${trade.direction}`,
+            message: `${trade.pair} ${trade.direction} from ${trade.entryPrice} closed at ${trade.exitPrice}: ${
+              trade.rResult! >= 0 ? '+' : ''
+            }${trade.rResult}R (${trade.pipsResult! >= 0 ? '+' : ''}${trade.pipsResult} pips).${win && res.targetsHit < 3 ? ' Stop had moved to break-even after TP1.' : ''}`,
+            isRead: false,
+            pair: trade.pair,
+          }).catch((e: unknown) => console.error('[monitor] notification failed:', e));
+        }
+      } else if (!legacy) {
+        await trade.save();
+      }
+      // A legacy WIN/LOSS whose window hasn't ended can't be decided yet — leave it untouched.
     }
   }
-  
-  // Timeout check (only if not TP/SL hit)
-  if (isTimeout) {
-    return { shouldClose: true, exitReason: 'TIMEOUT', exitPrice: currentPrice };
-  }
-  
-  return { shouldClose: false };
+
+  return summary;
 }
 
-// ═══════════════════════════════════════════════════════════
-// 📊 Calculate MFE/MAE
-// ═══════════════════════════════════════════════════════════
-function calculateMFEMAE(trade: any, currentPrice: number) {
-  const pipMultiplier = trade.pair.includes('JPY') ? 0.01 : 0.0001;
-  const isBuy = trade.direction === 'BUY';
-  
-  // Calculate current profit in pips
-  const priceDiff = isBuy
-    ? currentPrice - trade.entryPrice
-    : trade.entryPrice - currentPrice;
-  const currentPips = priceDiff / pipMultiplier;
-  
-  // Update MFE (if new max profit)
-  if (currentPips > trade.mfe) {
-    trade.mfe = parseFloat(currentPips.toFixed(1));
-  }
-  
-  // Update MAE (if new max loss)
-  if (currentPips < trade.mae) {
-    trade.mae = parseFloat(currentPips.toFixed(1));
-  }
-  
-  return trade;
-}
+// ── Throttle for on-demand refresh (per server instance) ──
+const lastRun = new Map<string, number>();
 
-// ═══════════════════════════════════════════════════════════
-// 🔄 Main Monitor Function - Run this on schedule
-// ═══════════════════════════════════════════════════════════
-export async function monitorActiveTrades() {
-  const startTime = Date.now();
-  console.log('\n' + '='.repeat(60));
-  console.log('🔍 Trade Monitor started at', new Date().toISOString());
-  console.log('='.repeat(60));
-  
+/** Refresh a user's trades at most once per `minIntervalMs`. Never throws. */
+export async function refreshUserTrades(userId: string, minIntervalMs = 120_000): Promise<MonitorSummary | null> {
+  const now = Date.now();
+  if (now - (lastRun.get(userId) ?? 0) < minIntervalMs) return null;
+  lastRun.set(userId, now);
   try {
-    await connectDB();
-    
-    // Get all active trades
-    const activeTrades = await Trade.find({ status: 'ACTIVE' });
-    console.log(`📊 Active trades: ${activeTrades.length}`);
-    
-    if (activeTrades.length === 0) {
-      console.log('✅ No active trades to monitor');
-      return { monitored: 0, closed: 0 };
-    }
-    
-    // Group by pair (to minimize API calls)
-    const pairGroups: Record<string, any[]> = {};
-    activeTrades.forEach((trade) => {
-      if (!pairGroups[trade.pair]) {
-        pairGroups[trade.pair] = [];
-      }
-      pairGroups[trade.pair].push(trade);
-    });
-    
-    const uniquePairs = Object.keys(pairGroups);
-    console.log(`🎯 Unique pairs to check: ${uniquePairs.join(', ')}`);
-    
-    let totalClosed = 0;
-    let totalMonitored = 0;
-    
-    // Fetch price for each unique pair
-    for (const pair of uniquePairs) {
-      try {
-        console.log(`\n💰 Fetching price for ${pair}...`);
-        const tick = await getSingleTick(pair);
-        
-        if (!tick || !tick.price) {
-          console.log(`⚠️ No price for ${pair}, skipping ${pairGroups[pair].length} trades`);
-          continue;
-        }
-        
-        console.log(`   Current price: ${tick.price}`);
-        
-        // Check each trade in this pair
-        for (const trade of pairGroups[pair]) {
-          totalMonitored++;
-          
-          // Update MFE/MAE first
-          calculateMFEMAE(trade, tick.price);
-          
-          // Check if should close
-          const result = checkTradeConditions(trade, tick.price);
-          
-          if (result.shouldClose && result.exitReason && result.exitPrice) {
-            // Calculate final pips
-            const pipMultiplier = trade.pair.includes('JPY') ? 0.01 : 0.0001;
-            const priceDiff = trade.direction === 'BUY'
-              ? result.exitPrice - trade.entryPrice
-              : trade.entryPrice - result.exitPrice;
-            const pips = parseFloat((priceDiff / pipMultiplier).toFixed(1));
-            
-            // Update trade
-            trade.exitPrice = result.exitPrice;
-            trade.exitTime = new Date();
-            trade.exitReason = result.exitReason;
-            trade.pipsResult = pips;
-            trade.status = 'CLOSED';
-            
-            await trade.save();
-            totalClosed++;
-            
-            const emoji = result.exitReason === 'SL_HIT' ? '🔴' : '🟢';
-            console.log(`   ${emoji} Trade ${trade._id} closed: ${result.exitReason} @ ${result.exitPrice} (${pips > 0 ? '+' : ''}${pips} pips)`);
-          } else {
-            // Just save MFE/MAE updates
-            await trade.save();
-            console.log(`   ⏳ Trade ${trade._id} still active (MFE: ${trade.mfe}, MAE: ${trade.mae})`);
-          }
-        }
-      } catch (pairError) {
-        console.error(`   ❌ Error monitoring ${pair}:`, pairError);
-      }
-    }
-    
-    const duration = Date.now() - startTime;
-    console.log('\n' + '='.repeat(60));
-    console.log(`✅ Monitor complete in ${duration}ms`);
-    console.log(`   Monitored: ${totalMonitored} trades`);
-    console.log(`   Closed: ${totalClosed} trades`);
-    console.log('='.repeat(60) + '\n');
-    
-    return { monitored: totalMonitored, closed: totalClosed };
-    
-  } catch (error) {
-    console.error('❌ Monitor error:', error);
-    return { monitored: 0, closed: 0, error: String(error) };
+    return await monitorActiveTrades({ userId });
+  } catch (e) {
+    console.error('[monitor] user refresh failed:', e);
+    return null;
   }
 }

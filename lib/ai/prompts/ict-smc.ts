@@ -1,141 +1,123 @@
 import type { KillzoneInfo } from '@/lib/indicators/killzone';
 import type { MarketStructure } from '@/lib/indicators/structure';
+import type { analyzeAllIndicators } from '@/lib/indicators/technical';
+import type { AssetClass } from '@/lib/market/instruments';
 
-export interface EnhancedPromptParams {
-  pair: string;
+export type Indicators = ReturnType<typeof analyzeAllIndicators>;
+
+export interface FrameContext {
+  role: 'HTF' | 'MID' | 'ENTRY';
   timeframe: string;
+  ind: Indicators;
+  structure: MarketStructure;
+}
+
+export interface PromptParams {
+  pair: string;
+  assetClass: AssetClass;
+  signalTimeframe: string;
   currentPrice: number;
-  previousClose: number;
-  h4: any; h1: any; m15: any;
+  changePct: number;
+  frames: [FrameContext, FrameContext, FrameContext];
   killzone: KillzoneInfo;
+  killzoneApplies: boolean;
+  volumeReliable: boolean;
   learningContext?: string;
 }
 
-export function buildICTSMCPrompt(params: EnhancedPromptParams): string {
-  const { pair, timeframe, currentPrice, previousClose, h4, h1, m15, killzone, learningContext } = params;
-
-  const priceChange = ((currentPrice - previousClose) / previousClose) * 100;
-  const isCrypto = pair.includes('BTC') || pair.includes('ETH');
-  const isIndex = pair.includes('NAS') || pair.includes('US30');
-
-  const structureSummary = (s: MarketStructure, tf: string) => {
-    const obs = s.orderBlocks.slice(-3).map((ob) => `  • ${ob.description} [${ob.strength}]`).join('\n');
-    const fvgs = s.fvgs.slice(-3).map((fvg) => `  • ${fvg.description}`).join('\n');
-    const liq = s.liquidity.slice(-3).map((lz) => `  • ${lz.description}`).join('\n');
-    return `
-**${tf} Structure:**
-- Bias: ${s.bias}
-- Last BOS: ${s.lastBOS?.description || 'None'}
-- Last CHoCH: ${s.lastCHoCH?.description || 'None'}
-- Order Blocks:\n${obs || '  • None'}
-- FVGs:\n${fvgs || '  • None'}
-- Liquidity:\n${liq || '  • None'}`;
-  };
-
-  return `
-You are a **PROFESSIONAL ICT/SMC TRADER** with 10+ years of institutional experience.
-
-════════════════════════════════════════════════════════════
-🎯 TRADE CONTEXT
-════════════════════════════════════════════════════════════
-
-**Pair:** ${pair}
-**Asset Type:** ${isCrypto ? 'CRYPTO (24/7)' : isIndex ? 'INDEX (NY Session)' : 'FOREX/COMMODITY'}
-**Signal Timeframe:** ${timeframe}
-**Current Price:** ${currentPrice}
-**Change Today:** ${priceChange.toFixed(2)}%
-
-**🕐 KILLZONE STATUS:**
-- Session: ${killzone.currentSession}
-- Active: ${killzone.isKillzoneActive ? 'YES ✅' : 'NO ❌'}
-- Quality: ${killzone.quality}
-
-════════════════════════════════════════════════════════════
-📊 MULTI-TIMEFRAME ANALYSIS
-════════════════════════════════════════════════════════════
-
-▓▓▓ 4-HOUR (HTF BIAS) ▓▓▓
-- RSI: ${h4.rsi.toFixed(2)} | Trend: ${h4.trend.direction} (${h4.trend.strength})
-- VWAP: ${h4.vwap.toFixed(5)} | ATR: ${h4.atr.toFixed(5)}
-- Volume Spike: ${h4.volumeSpike.isSpike ? `YES (${h4.volumeSpike.ratio}x)` : 'NO'}
-${structureSummary(h4.structure, 'H4')}
-
-▓▓▓ 1-HOUR (MID TF) ▓▓▓
-- RSI: ${h1.rsi.toFixed(2)} | Trend: ${h1.trend.direction} (${h1.trend.strength})
-- VWAP: ${h1.vwap.toFixed(5)} | ATR: ${h1.atr.toFixed(5)}
-${structureSummary(h1.structure, 'H1')}
-
-▓▓▓ 15-MIN (ENTRY TF) ▓▓▓
-- RSI: ${m15.rsi.toFixed(2)} | Trend: ${m15.trend.direction} (${m15.trend.strength})
-- VWAP: ${m15.vwap.toFixed(5)} | ATR: ${m15.atr.toFixed(5)}
-- Volume Spike: ${m15.volumeSpike.isSpike ? `YES (${m15.volumeSpike.ratio}x)` : 'NO'}
-${structureSummary(m15.structure, 'M15')}
-
-${isCrypto ? `
-⚠️ **CRYPTO SPECIFIC RULES:**
-- 24/7 market, no killzone restrictions
-- Use 2x wider Stop Loss (ATR * 3 instead of ATR * 1.5)
-- Volume spikes are common, need 2x volume to confirm
-` : isIndex ? `
-⚠️ **INDEX SPECIFIC RULES:**
-- Only trade during NY session (12:00-21:00 UTC)
-- Beware of gap opens (weekend gaps)
-- Use 1.5x wider Stop Loss
-` : ''}
-
-════════════════════════════════════════════════════════════
-🎯 STRICT DECISION RULES
-════════════════════════════════════════════════════════════
-
-**CONFLUENCE CHECKLIST (score each 0-1):**
-1. Killzone (PRIME/GOOD)
-2. HTF Bias (H4 structure aligns)
-3. Mid TF (H1 confirms H4)
-4. Entry TF (M15 shows BOS/CHoCH)
-5. Order Block (unmitigated OB near entry)
-6. FVG (unfilled FVG supporting entry)
-7. Liquidity (opposing liquidity swept)
-8. Volume (spike confirming move)
-9. Trend Alignment (all 3 TF aligned)
-10. VWAP (price on right side)
-
-**QUALITY GATES:**
-- 0-4 → HOLD (no trade)
-- 5-6 → WEAK BUY/SELL (50-60%)
-- 7-8 → GOOD BUY/SELL (60-75%)
-- 9-10 → STRONG BUY/SELL (75-90%)
-
-════════════════════════════════════════════════════════════
-📤 RESPONSE FORMAT (STRICT JSON ONLY)
-════════════════════════════════════════════════════════════
-
-{
-  "signal": "BUY" | "SELL" | "HOLD",
-  "confidence": 0-100,
-  "qualityScore": 0-10,
-  "qualityLabel": "STRONG" | "GOOD" | "WEAK" | "REJECT",
-  "entryPrice": <number>,
-  "stopLoss": <number>,
-  "takeProfit1": <number>,
-  "takeProfit2": <number>,
-  "takeProfit3": <number>,
-  "riskReward": <number>,
-  "strategy": "ICT Order Block" | "ICT FVG" | "Liquidity Sweep" | "BOS Continuation",
-  "reason": "<3-4 line detailed reason>",
-  "bestTimeToEnter": "<when to enter>",
-  "confluenceBreakdown": { "killzone": 0-1, "htfBias": 0-1, "midTFConfirm": 0-1, "entryTFSetup": 0-1, "orderBlock": 0-1, "fvg": 0-1, "liquidity": 0-1, "volume": 0-1, "trendAlign": 0-1, "vwap": 0-1 },
-  "warnings": ["<list of missing factors>"],
-  "largeMove": { "possible": <boolean>, "pips": <number>, "reason": "<reason>" }
+function fmt(n: number, price: number) {
+  const d = price >= 1000 ? 2 : price >= 100 ? 3 : price >= 10 ? 4 : 5;
+  return n.toFixed(d);
 }
 
-**CRITICAL RULES FOR MANUAL GENERATION:**
-1. You MUST return "BUY" or "SELL" signal (no "HOLD" for manual generation)
-2. Lower Quality Score if setup is weak (1-4 WEAK, 5-7 MEDIUM, 8-10 STRONG)
-3. Mention missing factors in "warnings" array
-4. Use ATR to calculate realistic SL/TP
-   ${isCrypto ? '- CRYPTO: SL = entry ± (3 × ATR), TP1 = entry ± (4 × ATR)' : '- SL = entry ± (1.5 × ATR), TP1 = entry ± (2 × ATR)'}
-5. Round all prices to 5 decimal places
+function frameBlock(f: FrameContext, price: number): string {
+  const { ind, structure: s } = f;
+  const atr = ind.atr || 1e-9;
+  const away = (p: number) => `${((p - price) / atr).toFixed(1)} ATR`;
 
-Now analyze ${pair} and return ONLY the JSON.
-`.trim();
+  const obs = s.orderBlocks
+    .filter((o) => !o.mitigated)
+    .slice(-3)
+    .map((o) => `    - ${o.type} OB ${fmt(o.low, price)}–${fmt(o.high, price)} [${o.strength}] (${away((o.low + o.high) / 2)} from price)`)
+    .join('\n');
+  const fvgs = s.fvgs
+    .filter((g) => !g.filled)
+    .slice(-3)
+    .map((g) => `    - ${g.type} FVG ${fmt(g.low, price)}–${fmt(g.high, price)} (${away((g.low + g.high) / 2)})`)
+    .join('\n');
+  const liq = s.liquidity
+    .slice(-6)
+    .map((l) => `    - ${l.type} @ ${fmt(l.price, price)} ${l.swept ? 'SWEPT' : 'resting'} (${away(l.price)})`)
+    .join('\n');
+
+  return `### ${f.role} — ${f.timeframe}
+- Structure bias: ${s.bias}
+- Last BOS: ${s.lastBOS ? `${s.lastBOS.direction} at ${fmt(s.lastBOS.brokenLevel, price)}` : 'none'}
+- Last CHoCH: ${s.lastCHoCH ? `${s.lastCHoCH.direction} at ${fmt(s.lastCHoCH.brokenLevel, price)}` : 'none'}
+- EMA trend: ${ind.trend.direction} (${ind.trend.strength}); EMA20 ${fmt(ind.ema20, price)}, EMA50 ${fmt(ind.ema50, price)}
+- RSI(14): ${ind.rsi.toFixed(1)} | ATR(14): ${fmt(ind.atr, price)}
+- VWAP: ${fmt(ind.vwap, price)} | Volume spike: ${ind.volumeSpike.isSpike ? `yes (${ind.volumeSpike.ratio}x)` : 'no'}
+- Unmitigated order blocks:
+${obs || '    - none'}
+- Unfilled FVGs:
+${fvgs || '    - none'}
+- Liquidity pools:
+${liq || '    - none'}`;
+}
+
+export function buildICTSMCPrompt(p: PromptParams): string {
+  const [htf, mid, entry] = p.frames;
+
+  return `You are a disciplined ICT / Smart Money Concepts analyst. Your job is to decide whether there is a high-probability trade on ${p.pair} right now, and to say "HOLD" when there is not. Saying HOLD on a mediocre setup is the correct, professional answer — most of the time the best trade is no trade.
+
+## Context
+- Instrument: ${p.pair} (${p.assetClass})
+- Signal timeframe: ${p.signalTimeframe} (HTF ${htf.timeframe} → MID ${mid.timeframe} → ENTRY ${entry.timeframe})
+- Current price: ${fmt(p.currentPrice, p.currentPrice)} (${p.changePct >= 0 ? '+' : ''}${p.changePct.toFixed(2)}% today)
+- Session: ${p.killzone.currentSession}, killzone active: ${p.killzone.isKillzoneActive ? 'yes' : 'no'}, quality: ${p.killzone.quality}${
+    p.killzoneApplies ? '' : ' (24/7 market — score the killzone factor as 1)'
+  }
+- Volume data: ${p.volumeReliable ? 'reliable' : 'NOT reliable for this instrument (spot FX has no centralised volume) — score volume and vwap as 0.5; they are excluded from the grade'}
+- Indicator values are computed on CLOSED candles only.
+
+## Market data
+${frameBlock(htf, p.currentPrice)}
+
+${frameBlock(mid, p.currentPrice)}
+
+${frameBlock(entry, p.currentPrice)}
+${p.learningContext ? `\n## Lessons from this trader's past results\n${p.learningContext}\n` : ''}
+## How to decide
+Score each confluence factor from 0 to 1 for the direction you choose (if HOLD, score them for the better of the two directions):
+1. killzone — trading inside a London / New York killzone
+2. htfBias — ${htf.timeframe} structure agrees with the direction
+3. midTFConfirm — ${mid.timeframe} structure confirms the ${htf.timeframe} bias
+4. entryTFSetup — ${entry.timeframe} shows a fresh BOS/CHoCH in the direction
+5. orderBlock — price is at or reacting from an unmitigated order block in the direction
+6. fvg — an unfilled FVG supports the entry
+7. liquidity — opposing liquidity was swept before the move (stop hunt) and target liquidity is resting ahead
+8. volume — volume confirms the move
+9. trendAlign — EMA trend agrees across all three timeframes
+10. vwap — price is on the correct side of VWAP
+
+Rules:
+- Never trade against the ${htf.timeframe} bias unless ${mid.timeframe} AND ${entry.timeframe} both show a CHoCH against it; if you do, say so in warnings.
+- If price is in the middle of a range with no nearby order block, FVG or liquidity event, answer HOLD.
+- If RSI is extreme (>75 or <25) in the trade direction on the entry timeframe, lower confidence and add a warning.
+- Do NOT output any prices for entry, stop or targets — those are calculated from structure by the system.
+- Be specific: reference the actual levels above in your reason.
+- confidence is your honest probability (0–100) that price reaches 1.5R before the stop.
+
+## Output
+Return ONLY this JSON, no markdown:
+{
+  "signal": "BUY" | "SELL" | "HOLD",
+  "confidence": <0-100>,
+  "strategy": "<e.g. Liquidity sweep + OB, FVG continuation, BOS continuation>",
+  "reason": "<3-5 sentences referencing concrete levels and timeframes>",
+  "bestTimeToEnter": "<when/what confirmation to wait for>",
+  "invalidation": "<what price action would invalidate the idea>",
+  "warnings": ["<each missing factor or risk>"],
+  "confluenceBreakdown": { "killzone": 0-1, "htfBias": 0-1, "midTFConfirm": 0-1, "entryTFSetup": 0-1, "orderBlock": 0-1, "fvg": 0-1, "liquidity": 0-1, "volume": 0-1, "trendAlign": 0-1, "vwap": 0-1 }
+}`.trim();
 }

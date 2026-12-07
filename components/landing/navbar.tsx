@@ -2,88 +2,57 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { Button } from '@/components/ui/button';
+import { ArrowRight } from 'lucide-react';
 import { ThemeToggle } from '@/components/dashboard/theme-toggle';
-import { navbarVariants } from '@/lib/landing-animations';
+import { Logo } from '@/components/brand/logo';
 import { cn } from '@/lib/utils';
 
 const navLinks = [
-  { label: 'Features', href: '#features' },
-  { label: 'Instruments', href: '#instruments' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Product', href: '#product' },
+  { label: 'How it works', href: '#how' },
+  { label: 'Markets', href: '#instruments' },
+  { label: 'Pricing', href: '#pricing' },
 ];
 
 export function LandingNavbar() {
   const [scrolled, setScrolled] = useState(false);
-  const { scrollY } = useScroll();
 
-  useMotionValueEvent(scrollY, 'change', (latest) => {
-    setScrolled(latest > 20);
-  });
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <motion.header
-      variants={navbarVariants}
-      initial="hidden"
-      animate="visible"
+    <header
       className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-        scrolled
-          ? 'bg-[#FAFAF7]/80 dark:bg-[#0F0F12]/80 backdrop-blur-xl border-b border-[#E5E5E0] dark:border-[#27272A]'
-          : 'bg-transparent'
+        'fixed inset-x-0 top-0 z-50 transition-colors duration-300',
+        scrolled ? 'border-b border-slate-200 bg-[color-mix(in_oklab,var(--background)_80%,transparent)] backdrop-blur-xl dark:border-slate-800' : 'border-b border-transparent'
       )}
     >
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 lg:h-20">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <motion.div
-              whileHover={{ rotate: 15, scale: 1.05 }}
-              transition={{ duration: 0.3 }}
-              className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1E40AF] to-[#7C3AED] flex items-center justify-center shadow-lg shadow-[#1E40AF]/20"
-            >
-              <span className="text-white text-lg font-bold">M</span>
-            </motion.div>
-            <span className="text-lg font-semibold tracking-tight text-[#1A1A1A] dark:text-white">
-              MyTrade <span className="text-[#6B7280] dark:text-[#A1A1AA] font-normal">AI</span>
-            </span>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
+        <Logo />
+        <nav className="hidden items-center gap-8 md:flex">
+          {navLinks.map((l) => (
+            <a key={l.href} href={l.href} className="text-sm text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+              {l.label}
+            </a>
+          ))}
+        </nav>
+        <div className="flex items-center gap-1.5">
+          <ThemeToggle />
+          <Link href="/login" className="hidden h-9 items-center rounded-lg px-3 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white sm:inline-flex">
+            Sign in
           </Link>
-
-          {/* Nav Links - Desktop */}
-          <nav className="hidden lg:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-sm font-normal text-[#6B7280] dark:text-[#A1A1AA] hover:text-[#1A1A1A] dark:hover:text-white transition-colors relative group"
-              >
-                {link.label}
-                <span className="absolute -bottom-1 left-0 w-0 h-[1.5px] bg-[#1E40AF] dark:bg-[#60A5FA] group-hover:w-full transition-all duration-300" />
-              </a>
-            ))}
-          </nav>
-
-          {/* Right Side */}
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            
-            <Link href="/login">
-              <motion.div
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Button
-                  className="h-9 px-5 text-sm font-medium bg-[#1A1A1A] hover:bg-[#000000] dark:bg-white dark:hover:bg-[#E5E5E5] text-white dark:text-[#0F0F12] rounded-lg shadow-sm"
-                >
-                  Sign in
-                </Button>
-              </motion.div>
-            </Link>
-          </div>
+          <Link
+            href="/register"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+          >
+            Start free <ArrowRight className="size-3.5" />
+          </Link>
         </div>
       </div>
-    </motion.header>
+    </header>
   );
 }
