@@ -78,7 +78,7 @@ export default function ForgotPasswordPage() {
             Forgot Password?
           </CardTitle>
           <CardDescription className="text-slate-600 dark:text-slate-400 text-center">
-            Email डालो, हम reset code भेज देंगे
+            Enter your email and we'll send you a reset code
           </CardDescription>
         </CardHeader>
 

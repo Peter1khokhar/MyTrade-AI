@@ -86,7 +86,16 @@ export async function POST(req: Request) {
     console.error('[signal] generation error:', error);
     const status = error instanceof EngineError || error instanceof AiProviderError ? error.status : 500;
     return NextResponse.json(
-      { success: false, message: error instanceof Error ? error.message : 'Signal generation failed' },
+      {
+        success: false,
+        // Provider details (billing, keys) are for the operator's logs, not end users.
+        message:
+          error instanceof AiProviderError
+            ? 'The AI signal service is temporarily unavailable. Please try again in a few minutes.'
+            : error instanceof EngineError
+            ? error.message
+            : 'Signal generation failed. Please try again.',
+      },
       { status }
     );
   }

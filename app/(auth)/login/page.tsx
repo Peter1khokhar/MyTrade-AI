@@ -114,7 +114,7 @@ function LoginContent() {
     className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg text-green-700 dark:text-green-400 text-sm"
   >
     <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-    <span>🎉 Email verified! अब login करो</span>
+    <span>🎉 Email verified! You can log in now.</span>
   </motion.div>
 )}
 
@@ -125,7 +125,7 @@ function LoginContent() {
     className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg text-green-700 dark:text-green-400 text-sm"
   >
     <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-    <span>🎉 Password reset! अब नए password से login करो</span>
+    <span>🎉 Password reset! Log in with your new password.</span>
   </motion.div>
 )}
 

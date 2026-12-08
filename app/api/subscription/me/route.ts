@@ -13,7 +13,7 @@ export async function GET() {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -26,7 +26,7 @@ export async function GET() {
 
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'User नहीं मिला' },
+        { success: false, message: 'User not found' },
         { status: 404 }
       );
     }

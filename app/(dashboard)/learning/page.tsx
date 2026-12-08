@@ -118,7 +118,7 @@ export default function LearningPage() {
             AI Learning Center
           </h1>
           <p className="text-slate-600 dark:text-slate-400 mt-1">
-            AI सीख रहा है आपके trades से — performance improve हो रही है
+            The AI learns from your closed trades to improve future signals
           </p>
         </div>
         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
@@ -366,7 +366,7 @@ export default function LearningPage() {
                   🧠 Lessons Learned
                 </CardTitle>
                 <CardDescription className="text-purple-700 dark:text-purple-400">
-                  AI ने आपके trades से ये patterns खोजे
+                  Patterns the AI found in your trades
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -400,7 +400,7 @@ export default function LearningPage() {
                   💡 Improvements to Apply
                 </CardTitle>
                 <CardDescription className="text-amber-700 dark:text-amber-400">
-                  ये changes अब automatically signals में apply होंगे
+                  These adjustments are applied to your future signals automatically
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">

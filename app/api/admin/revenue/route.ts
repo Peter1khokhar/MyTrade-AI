@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/auth/admin-check';
+import { requireAdmin, adminErrorStatus } from '@/lib/auth/admin-check';
 import connectDB from '@/lib/db/connect';
 import Payment from '@/lib/db/models/Payment';
 import User from '@/lib/db/models/User';
@@ -188,7 +188,7 @@ export async function GET(req: Request) {
         success: false,
         message: error instanceof Error ? error.message : 'Failed to fetch revenue',
       },
-      { status: 500 }
+      { status: adminErrorStatus(error) }
     );
   }
 }

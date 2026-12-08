@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
     if (!plan) {
       return NextResponse.json(
-        { success: false, message: 'Plan नहीं मिला' },
+        { success: false, message: 'Plan not found' },
         { status: 400 }
       );
     }
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
     const user = await User.findById(session.user.id);
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'User नहीं मिला' },
+        { success: false, message: 'User not found' },
         { status: 404 }
       );
     }
@@ -111,7 +111,7 @@ export async function POST(req: Request) {
         amount: plan.amount,
         durationDays: plan.durationDays,
       },
-      keyId: process.env.RAZORPAY_KEY_ID,  // ⚠️ Frontend को key देना ज़रूरी
+      keyId: process.env.RAZORPAY_KEY_ID,  // public key id, needed by Checkout
       user: {
         name: user.name,
         email: user.email,
@@ -121,7 +121,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('❌ Create order error:', error instanceof Error ? error.message : error);
     if (error instanceof PaymentConfigError) {
-      return NextResponse.json({ success: false, message: error.message }, { status: error.status });
+      return NextResponse.json({ success: false, message: error.userMessage }, { status: error.status });
     }
     return NextResponse.json(
       { success: false, message: 'Could not create the payment order. Please try again.' },

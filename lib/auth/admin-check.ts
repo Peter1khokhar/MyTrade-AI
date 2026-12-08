@@ -21,10 +21,17 @@ export async function isAdmin(): Promise<boolean> {
   }
 }
 
+export const ADMIN_REQUIRED = 'Admin access required';
+
+/** HTTP status for an error caught in an admin route: 403 for access denial, else 500. */
+export function adminErrorStatus(error: unknown): number {
+  return error instanceof Error && error.message === ADMIN_REQUIRED ? 403 : 500;
+}
+
 export async function requireAdmin() {
   const admin = await isAdmin();
   if (!admin) {
-    throw new Error('Admin access required');
+    throw new Error(ADMIN_REQUIRED);
   }
   return true;
 }

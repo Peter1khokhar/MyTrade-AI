@@ -102,7 +102,7 @@ export default function AdminSettingsPage() {
               className="bg-slate-50 dark:bg-[#1F1F26] border-0 text-slate-900 dark:text-white font-mono text-xs h-10"
             />
             <p className="text-[10px] font-light text-slate-500 dark:text-[#71717A]">
-              Test mode key. Live mode में Vercel पर update करें।
+              Test mode key. Update it on Vercel for live mode.
             </p>
           </div>
 
@@ -117,7 +117,7 @@ export default function AdminSettingsPage() {
               className="bg-slate-50 dark:bg-[#1F1F26] border-0 text-slate-900 dark:text-white font-mono text-xs h-10"
             />
             <p className="text-[10px] font-light text-amber-600 dark:text-amber-500">
-              ⚠️ Secret Vercel Dashboard में ही रहता है (security)
+              ⚠️ The secret stays in the Vercel dashboard (security)
             </p>
           </div>
         </div>

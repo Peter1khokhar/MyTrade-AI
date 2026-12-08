@@ -15,7 +15,7 @@ export async function GET(
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -30,7 +30,7 @@ export async function GET(
 
     if (!trade) {
       return NextResponse.json(
-        { success: false, message: 'Trade नहीं मिली' },
+        { success: false, message: 'Trade not found' },
         { status: 404 }
       );
     }
@@ -55,7 +55,7 @@ export async function DELETE(
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -70,7 +70,7 @@ export async function DELETE(
 
     if (!trade) {
       return NextResponse.json(
-        { success: false, message: 'Trade नहीं मिली' },
+        { success: false, message: 'Trade not found' },
         { status: 404 }
       );
     }
@@ -98,7 +98,7 @@ export async function PATCH(
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -122,7 +122,7 @@ export async function PATCH(
 
     if (!trade) {
       return NextResponse.json(
-        { success: false, message: 'Active trade नहीं मिली' },
+        { success: false, message: 'Active trade not found' },
         { status: 404 }
       );
     }
@@ -145,7 +145,7 @@ export async function PATCH(
 
     return NextResponse.json({
       success: true,
-      message: '✅ Trade close हो गई',
+      message: '✅ Trade closed',
       trade,
     });
   } catch (error) {

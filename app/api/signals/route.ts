@@ -8,7 +8,7 @@ export async function GET(req: Request) {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -43,7 +43,7 @@ export async function GET(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Signals fetch नहीं हुए',
+        message: error instanceof Error ? error.message : 'Could not load signals',
       },
       { status: 500 }
     );
@@ -55,7 +55,7 @@ export async function DELETE(req: Request) {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -65,7 +65,7 @@ export async function DELETE(req: Request) {
 
     if (!id) {
       return NextResponse.json(
-        { success: false, message: 'Signal ID ज़रूरी है' },
+        { success: false, message: 'Signal ID is required' },
         { status: 400 }
       );
     }
@@ -79,7 +79,7 @@ export async function DELETE(req: Request) {
 
     if (!signal) {
       return NextResponse.json(
-        { success: false, message: 'Signal नहीं मिला' },
+        { success: false, message: 'Signal not found' },
         { status: 404 }
       );
     }
@@ -91,7 +91,7 @@ export async function DELETE(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Delete नहीं हुआ',
+        message: error instanceof Error ? error.message : 'Could not delete',
       },
       { status: 500 }
     );

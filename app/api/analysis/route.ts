@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     const validation = analysisSchema.safeParse(body);
     if (!validation.success) {
       return NextResponse.json(
-        { success: false, message: 'सही pair डालो' },
+        { success: false, message: 'Enter a valid pair' },
         { status: 400 }
       );
     }
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
 
     if (!tick || !bars15m || bars15m.length === 0) {
       return NextResponse.json(
-        { success: false, message: 'Market data उपलब्ध नहीं है' },
+        { success: false, message: 'Market data is not available' },
         { status: 404 }
       );
     }
@@ -148,7 +148,7 @@ Reply ONLY in valid JSON:
 
     const aiText = response.text || '';
     const jsonMatch = aiText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error('AI ने valid JSON नहीं दिया');
+    if (!jsonMatch) throw new Error('AI returned invalid JSON');
 
     const analysis = JSON.parse(jsonMatch[0]);
 
@@ -169,7 +169,7 @@ Reply ONLY in valid JSON:
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Analysis नहीं हुआ',
+        message: error instanceof Error ? error.message : 'Analysis failed',
       },
       { status: 500 }
     );

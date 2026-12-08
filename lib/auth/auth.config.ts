@@ -9,5 +9,5 @@ export const authConfig = {
     strategy: 'jwt',
     maxAge: 30 * 24 * 60 * 60,
   },
-  providers: [], // Providers यहाँ नहीं, auth.ts में add होंगे
+  providers: [], // providers are added in auth.ts
 } satisfies NextAuthConfig;

@@ -87,7 +87,7 @@ export default function WatchlistPage() {
 
       setTimeout(() => setSuccess(''), 2000);
     } catch (err) {
-      setError('Add नहीं हुआ');
+      setError('Could not add');
     }
   };
 
@@ -112,7 +112,7 @@ export default function WatchlistPage() {
 
       setTimeout(() => setSuccess(''), 2000);
     } catch (err) {
-      setError('Remove नहीं हुआ');
+      setError('Could not remove');
     }
   };
 
@@ -232,10 +232,10 @@ export default function WatchlistPage() {
                 <Star className="w-8 h-8 text-amber-600 dark:text-amber-400" />
               </motion.div>
               <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
-                Watchlist खाली है
+                Your watchlist is empty
               </h3>
               <p className="text-slate-600 dark:text-slate-400 text-sm">
-                ऊपर से pair add करो या popular pairs से select करो
+                Add a pair above or pick one of the popular pairs
               </p>
             </CardContent>
           </Card>

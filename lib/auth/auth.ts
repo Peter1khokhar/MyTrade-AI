@@ -29,7 +29,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error('Email और Password दोनों ज़रूरी हैं');
+          throw new Error('Email and password are required');
         }
 
         await connectDB();
@@ -39,12 +39,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }).select('+password');
 
         if (!user) {
-          throw new Error('account not fount with email');
+          throw new Error('No account found with this email');
         }
 
         // User created via Google - no password
         if (!user.password) {
-          throw new Error('login this account with google');
+          throw new Error('This account uses Google sign-in. Please continue with Google.');
         }
 
         const isPasswordValid = await bcrypt.compare(
@@ -53,17 +53,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         );
 
         if (!isPasswordValid) {
-          throw new Error('invalid Password');
+          throw new Error('Incorrect password');
         }
 
          // 🆕 Check if account is active
         if (!user.isActive) {
-          throw new Error('Account active verify your email.');
+          throw new Error('Please verify your email to activate your account.');
         }
 
         // Email verification check
         if (!user.isEmailVerified) {
-          throw new Error('verify your email');
+          throw new Error('Please verify your email first');
         }
 
         return {

@@ -11,7 +11,7 @@ export async function GET() {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -21,7 +21,7 @@ export async function GET() {
     const user = await User.findById(session.user.id).select('watchlist');
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'User नहीं मिला' },
+        { success: false, message: 'User not found' },
         { status: 404 }
       );
     }
@@ -43,7 +43,7 @@ export async function GET() {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Watchlist fetch नहीं हुई',
+        message: error instanceof Error ? error.message : 'Could not load watchlist',
       },
       { status: 500 }
     );
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
 
     if (!validation.success) {
       return NextResponse.json(
-        { success: false, message: 'सही pair डालो' },
+        { success: false, message: 'Enter a valid pair' },
         { status: 400 }
       );
     }
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
     const user = await User.findById(session.user.id);
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'User नहीं मिला' },
+        { success: false, message: 'User not found' },
         { status: 404 }
       );
     }
@@ -89,7 +89,7 @@ export async function POST(req: Request) {
     // Check if already exists
     if (user.watchlist.includes(pair)) {
       return NextResponse.json(
-        { success: false, message: 'ये pair पहले से watchlist में है' },
+        { success: false, message: 'This pair is already in your watchlist' },
         { status: 409 }
       );
     }
@@ -97,7 +97,7 @@ export async function POST(req: Request) {
     // Limit to 20 pairs
     if (user.watchlist.length >= 20) {
       return NextResponse.json(
-        { success: false, message: 'Watchlist full है (max 20 pairs)' },
+        { success: false, message: 'Watchlist is full (max 20 pairs)' },
         { status: 400 }
       );
     }
@@ -107,7 +107,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `${pair} watchlist में add हो गया`,
+      message: `${pair} added to watchlist`,
       watchlist: user.watchlist,
     });
 
@@ -116,7 +116,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Add नहीं हुआ',
+        message: error instanceof Error ? error.message : 'Could not add',
       },
       { status: 500 }
     );
@@ -129,7 +129,7 @@ export async function DELETE(req: Request) {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -139,7 +139,7 @@ export async function DELETE(req: Request) {
 
     if (!pair) {
       return NextResponse.json(
-        { success: false, message: 'Pair ज़रूरी है' },
+        { success: false, message: 'Pair is required' },
         { status: 400 }
       );
     }
@@ -149,7 +149,7 @@ export async function DELETE(req: Request) {
     const user = await User.findById(session.user.id);
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'User नहीं मिला' },
+        { success: false, message: 'User not found' },
         { status: 404 }
       );
     }
@@ -159,7 +159,7 @@ export async function DELETE(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `${pair} watchlist से remove हो गया`,
+      message: `${pair} removed from watchlist`,
       watchlist: user.watchlist,
     });
 
@@ -168,7 +168,7 @@ export async function DELETE(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Remove नहीं हुआ',
+        message: error instanceof Error ? error.message : 'Could not remove',
       },
       { status: 500 }
     );

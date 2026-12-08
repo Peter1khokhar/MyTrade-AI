@@ -179,13 +179,6 @@ export default function SignalsPage() {
               ))}
             </div>
 
-            {error && (
-              <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400">
-                <AlertCircle className="mt-0.5 size-4 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
             <button
               type="button"
               onClick={handleGenerate}
@@ -284,6 +277,21 @@ export default function SignalsPage() {
             </div>
           ) : signal ? (
             <SignalResult signal={signal} />
+          ) : error ? (
+            <div className="panel flex min-h-[320px] flex-col items-center justify-center p-8 text-center">
+              <span className="flex size-12 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/10">
+                <AlertCircle className="size-5 text-red-600 dark:text-red-400" />
+              </span>
+              <h2 className="mt-5 text-lg font-semibold">Analysis didn’t complete</h2>
+              <p className="mt-1.5 max-w-md text-sm text-slate-500">{error}</p>
+              <button
+                type="button"
+                onClick={handleGenerate}
+                className="mt-5 inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-medium transition-colors hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+              >
+                <Sparkles className="size-4" /> Try again
+              </button>
+            </div>
           ) : (
             <div className="panel flex min-h-[420px] flex-col items-center justify-center bg-grid p-8 text-center">
               <span className="flex size-12 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">

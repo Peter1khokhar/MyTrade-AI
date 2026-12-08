@@ -10,10 +10,14 @@ let razorpayClient: Razorpay | null = null;
 /** Error with a message that is safe and useful to show in the UI. */
 export class PaymentConfigError extends Error {
   status: number;
-  constructor(message: string, status = 503) {
+  /** Safe to show to customers; `message` holds the operator detail for logs. */
+  userMessage: string;
+  constructor(message: string, status = 503, userMessage?: string) {
     super(message);
     this.name = 'PaymentConfigError';
     this.status = status;
+    this.userMessage =
+      userMessage ?? 'Payments are temporarily unavailable. Please try again later or contact support.';
   }
 }
 
@@ -48,7 +52,7 @@ export function toPaymentError(err: unknown): PaymentConfigError {
     );
   }
   const description = e?.error?.description;
-  if (description) return new PaymentConfigError(`Razorpay: ${description}`, 502);
+  if (description) return new PaymentConfigError(`Razorpay: ${description}`, 502, `Payment could not be started: ${description}`);
   return new PaymentConfigError(err instanceof Error ? err.message : 'Could not create the payment order', 500);
 }
 

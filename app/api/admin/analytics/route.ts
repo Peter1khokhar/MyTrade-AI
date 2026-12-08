@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/auth/admin-check';
+import { requireAdmin, adminErrorStatus } from '@/lib/auth/admin-check';
 import connectDB from '@/lib/db/connect';
 import Signal from '@/lib/db/models/Signal';
 import Trade from '@/lib/db/models/Trade';
@@ -153,7 +153,7 @@ export async function GET() {
         success: false,
         message: error instanceof Error ? error.message : 'Failed to fetch analytics',
       },
-      { status: 500 }
+      { status: adminErrorStatus(error) }
     );
   }
 }

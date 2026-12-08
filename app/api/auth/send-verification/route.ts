@@ -20,7 +20,7 @@ export async function POST(req: Request) {
 
     if (!validation.success) {
       return NextResponse.json(
-        { success: false, message: 'Valid email भेजो' },
+        { success: false, message: 'Enter a valid email' },
         { status: 400 }
       );
     }
@@ -109,7 +109,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Verification code भेज दिया',
+      message: 'Verification code sent',
       expiresInSeconds: OTP_EXPIRY_MINUTES * 60,
       email: email.toLowerCase(),
     });

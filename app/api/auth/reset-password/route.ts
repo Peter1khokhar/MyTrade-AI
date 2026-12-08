@@ -55,7 +55,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: '🎉 Password reset successfully! Login करो',
+      message: '🎉 Password reset successfully! Please log in.',
     });
 
   } catch (error) {

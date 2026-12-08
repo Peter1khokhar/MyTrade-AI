@@ -20,7 +20,7 @@ export async function POST(req: Request) {
 
     if (!validation.success) {
       return NextResponse.json(
-        { success: false, message: 'Valid email भेजो' },
+        { success: false, message: 'Enter a valid email' },
         { status: 400 }
       );
     }
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     if (!user) {
       return NextResponse.json({
         success: true,
-        message: 'अगर ये email registered है तो reset code भेजा जाएगा',
+        message: 'If this email is registered, a reset code has been sent',
         email: email.toLowerCase(),
       });
     }
@@ -93,7 +93,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Reset code भेज दिया',
+      message: 'Reset code sent',
       email: email.toLowerCase(),
       expiresInSeconds: OTP_EXPIRY_MINUTES * 60,
     });

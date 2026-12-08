@@ -9,7 +9,6 @@ import {
   User as UserIcon,
   Mail,
   MapPin,
-  Briefcase,
   Calendar,
   Crown,
   Star,
@@ -92,7 +91,7 @@ export default function ProfilePage() {
 
       if (data.success && data.connectLink) {
         window.open(data.connectLink, '_blank');
-        toast.success('Telegram bot khol diya! /start bhejo');
+        toast.success('Telegram opened — send /start to the bot.');
         setTimeout(fetchUser, 5000);
       } else {
         toast.error('Failed to get connect link');
@@ -241,14 +240,6 @@ export default function ProfilePage() {
                         year: 'numeric',
                       })}
                     </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-600 dark:text-slate-400">
-                    <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
-                    <span>India</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-600 dark:text-slate-400">
-                    <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
-                    <span>Forex Trader</span>
                   </div>
                 </div>
               </div>
@@ -434,11 +425,11 @@ export default function ProfilePage() {
                 </Button>
 
                 <p className="text-[11px] text-gray-500 dark:text-slate-500 text-center">
-                  Telegram khulega. Wahan{' '}
+                  Telegram will open. Send{' '}
                   <code className="px-1.5 py-0.5 bg-gray-100 dark:bg-slate-800 rounded text-orange-600 dark:text-orange-400 font-mono">
                     /start
                   </code>{' '}
-                  bhejo.
+                  to the bot.
                 </p>
               </div>
             )}

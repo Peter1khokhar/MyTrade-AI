@@ -97,7 +97,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Code verified! अब नया password set करो',
+      message: 'Code verified! Now set a new password.',
       verified: true,
     });
 

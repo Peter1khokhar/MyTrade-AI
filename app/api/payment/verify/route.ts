@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -100,7 +100,7 @@ export async function POST(req: Request) {
 
     if (!payment) {
       return NextResponse.json(
-        { success: false, message: 'Payment record नहीं मिला' },
+        { success: false, message: 'Payment record not found' },
         { status: 404 }
       );
     }
@@ -117,7 +117,7 @@ export async function POST(req: Request) {
     const plan = PLANS[planId as PlanId];
     if (!plan) {
       return NextResponse.json(
-        { success: false, message: 'Plan नहीं मिला' },
+        { success: false, message: 'Plan not found' },
         { status: 400 }
       );
     }

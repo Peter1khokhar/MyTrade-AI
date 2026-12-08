@@ -216,7 +216,7 @@ try {
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     
     if (!jsonMatch) {
-      throw new Error('AI ने valid JSON नहीं दिया');
+      throw new Error('AI returned invalid JSON');
     }
     
     return JSON.parse(jsonMatch[0]);
@@ -254,7 +254,7 @@ export async function analyzeLearning(userId: string) {
       console.log(`⚠️ Only ${trades.length} trades, need ${MIN_TRADES} minimum`);
       return {
         success: false,
-        message: `अभी ${trades.length} trades हैं, ${MIN_TRADES} चाहिए`,
+        message: `Need at least ${MIN_TRADES} closed trades (you have ${trades.length})`,
         tradesAnalyzed: trades.length,
       };
     }

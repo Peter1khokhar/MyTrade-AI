@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/auth/admin-check';
+import { requireAdmin, adminErrorStatus } from '@/lib/auth/admin-check';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
 
@@ -41,7 +41,7 @@ export async function GET() {
         success: false,
         message: error instanceof Error ? error.message : 'Failed to fetch',
       },
-      { status: 500 }
+      { status: adminErrorStatus(error) }
     );
   }
 }

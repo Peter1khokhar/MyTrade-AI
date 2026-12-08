@@ -107,7 +107,7 @@ export default function NotificationsPage() {
             )}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            AI scanner ke signals aur alerts
+            Signals and alerts from the AI scanner
           </p>
         </div>
 
@@ -155,10 +155,10 @@ export default function NotificationsPage() {
             <BellOff className="w-8 h-8 text-slate-400 dark:text-slate-600" />
           </div>
           <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
-            Koi notification nahi
+            No notifications yet
           </h3>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-            Jab AI ko strong trading setup milega, notification yahan dikhega
+            When the AI finds a strong setup, you'll see it here
           </p>
         </motion.div>
       )}

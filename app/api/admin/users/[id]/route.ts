@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/auth';
-import { requireAdmin } from '@/lib/auth/admin-check';
+import { requireAdmin, adminErrorStatus } from '@/lib/auth/admin-check';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
 import Payment from '@/lib/db/models/Payment';
@@ -29,7 +29,7 @@ export async function GET(
 
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'User नहीं मिला' },
+        { success: false, message: 'User not found' },
         { status: 404 }
       );
     }
@@ -85,7 +85,7 @@ export async function GET(
         success: false,
         message: error instanceof Error ? error.message : 'Failed to fetch user',
       },
-      { status: 500 }
+      { status: adminErrorStatus(error) }
     );
   }
 }
@@ -111,7 +111,7 @@ export async function PATCH(
     const user = await User.findById(id);
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'User नहीं मिला' },
+        { success: false, message: 'User not found' },
         { status: 404 }
       );
     }
@@ -145,7 +145,7 @@ export async function PATCH(
 
       return NextResponse.json({
         success: true,
-        message: `✅ ${user.name} को Special User बना दिया`,
+        message: `✅ ${user.name} is now a special user`,
       });
     }
 
@@ -162,7 +162,7 @@ export async function PATCH(
 
       return NextResponse.json({
         success: true,
-        message: `✅ ${user.name} से Special status हटा दिया`,
+        message: `✅ Special status removed from ${user.name}`,
       });
     }
 
@@ -202,7 +202,7 @@ export async function PATCH(
 
       return NextResponse.json({
         success: true,
-        message: `✅ ${user.name} को ${plan.name} मिला (${days} days)`,
+        message: `✅ ${user.name} received ${plan.name} (${days} days)`,
       });
     }
 
@@ -233,7 +233,7 @@ export async function PATCH(
         success: false,
         message: error instanceof Error ? error.message : 'Failed to update user',
       },
-      { status: 500 }
+      { status: adminErrorStatus(error) }
     );
   }
 }
@@ -255,7 +255,7 @@ export async function DELETE(
     const user = await User.findById(id);
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'User नहीं मिला' },
+        { success: false, message: 'User not found' },
         { status: 404 }
       );
     }
@@ -281,7 +281,7 @@ export async function DELETE(
         success: false,
         message: error instanceof Error ? error.message : 'Failed to delete user',
       },
-      { status: 500 }
+      { status: adminErrorStatus(error) }
     );
   }
 }

@@ -51,26 +51,26 @@ const UserSchema = new Schema<IUser>(
   {
     name: {
       type: String,
-      required: [true, 'Name ज़रूरी है'],
+      required: [true, 'Name is required'],
       trim: true,
-      minlength: [2, 'Name कम से कम 2 characters का होना चाहिए'],
-      maxlength: [50, 'Name 50 characters से ज्यादा नहीं हो सकता'],
+      minlength: [2, 'Name must be at least 2 characters'],
+      maxlength: [50, 'Name cannot exceed 50 characters'],
     },
     email: {
       type: String,
-      required: [true, 'Email ज़रूरी है'],
+      required: [true, 'Email is required'],
       unique: true,
       lowercase: true,
       trim: true,
       match: [
-        /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
-        'सही email address डालो',
+        /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, // permissive: any TLD length, plus-addressing
+        'Enter a valid email address',
       ],
     },
     password: {
       type: String,
       required: false,
-      minlength: [6, 'Password कम से कम 6 characters का होना चाहिए'],
+      minlength: [6, 'Password must be at least 6 characters'],
       select: false,
     },
     image: String,

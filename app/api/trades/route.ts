@@ -15,7 +15,7 @@ export async function GET(req: Request) {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -79,7 +79,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error('❌ Fetch trades error:', error);
     return NextResponse.json(
-      { success: false, message: 'Trades fetch नहीं हुए' },
+      { success: false, message: 'Could not load trades' },
       { status: 500 }
     );
   }
@@ -109,7 +109,7 @@ export async function POST(req: Request) {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -157,7 +157,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: '🎯 Trade active हो गई! अब monitor हो रही है।',
+      message: '🎯 Trade is active and being monitored.',
       trade,
     }, { status: 201 });
 
@@ -166,7 +166,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Trade create नहीं हुई',
+        message: error instanceof Error ? error.message : 'Could not create trade',
       },
       { status: 500 }
     );

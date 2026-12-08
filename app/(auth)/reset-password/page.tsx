@@ -99,7 +99,7 @@ function ResetPasswordContent() {
       }
 
       toast.success('Code verified!');
-      setSuccess('✅ Code verified! अब नया password set करो');
+      setSuccess('✅ Code verified! Now set a new password.');
       setTimeout(() => {
         setStep('password');
         setSuccess('');
@@ -446,7 +446,7 @@ function ResetPasswordContent() {
                       <Input
                         id="confirmPassword"
                         type={showConfirm ? 'text' : 'password'}
-                        placeholder="Password फिर से डालो"
+                        placeholder="Re-enter password"
                         value={confirmPassword}
                         onChange={(e) => {
                           setConfirmPassword(e.target.value);

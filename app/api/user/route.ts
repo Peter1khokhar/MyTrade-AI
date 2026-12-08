@@ -11,7 +11,7 @@ export async function GET() {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -21,7 +21,7 @@ export async function GET() {
     const user = await User.findById(session.user.id).select('-password');
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'User नहीं मिला' },
+        { success: false, message: 'User not found' },
         { status: 404 }
       );
     }
@@ -48,7 +48,7 @@ export async function GET() {
   } catch (error) {
     console.error('❌ Fetch user error:', error);
     return NextResponse.json(
-      { success: false, message: 'User fetch नहीं हुआ' },
+      { success: false, message: 'Could not load user' },
       { status: 500 }
     );
   }
@@ -66,7 +66,7 @@ export async function PUT(req: Request) {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login ज़रूरी है' },
+        { success: false, message: 'Please log in' },
         { status: 401 }
       );
     }
@@ -87,7 +87,7 @@ export async function PUT(req: Request) {
     const user = await User.findById(session.user.id).select('+password');
     if (!user) {
       return NextResponse.json(
-        { success: false, message: 'User नहीं मिला' },
+        { success: false, message: 'User not found' },
         { status: 404 }
       );
     }
@@ -111,7 +111,7 @@ export async function PUT(req: Request) {
       const isPasswordValid = await bcrypt.compare(currentPassword, user.password);
       if (!isPasswordValid) {
         return NextResponse.json(
-          { success: false, message: 'Current password गलत है' },
+          { success: false, message: 'Current password is incorrect' },
           { status: 400 }
         );
       }
@@ -122,7 +122,7 @@ export async function PUT(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: '✅ Profile update हो गई',
+      message: '✅ Profile updated',
       user: {
         id: user._id.toString(),
         name: user.name,
@@ -135,7 +135,7 @@ export async function PUT(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: error instanceof Error ? error.message : 'Update नहीं हुआ',
+        message: error instanceof Error ? error.message : 'Update failed',
       },
       { status: 500 }
     );
