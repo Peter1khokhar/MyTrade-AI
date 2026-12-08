@@ -59,10 +59,13 @@ export default function RegisterPage() {
       }
 
       // 🆕 Redirect to verify email page
-      setSuccess('🎉 Account created! Sending verification code...');
-      
+      const sent = !data.emailWarning;
+      setSuccess(sent ? '🎉 Account created! Check your inbox for the code.' : '🎉 Account created!');
+
       setTimeout(() => {
-        router.push(`/verify-email?email=${encodeURIComponent(formData.email)}`);
+        router.push(
+          `/verify-email?email=${encodeURIComponent(formData.email)}${sent ? '' : '&sent=0'}`
+        );
       }, 1000);
       
     } catch (err) {

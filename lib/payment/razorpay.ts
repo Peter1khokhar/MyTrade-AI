@@ -7,30 +7,50 @@ import crypto from 'crypto';
 
 let razorpayClient: Razorpay | null = null;
 
+/** Error with a message that is safe and useful to show in the UI. */
+export class PaymentConfigError extends Error {
+  status: number;
+  constructor(message: string, status = 503) {
+    super(message);
+    this.name = 'PaymentConfigError';
+    this.status = status;
+  }
+}
+
 function getRazorpayClient(): Razorpay {
   if (!razorpayClient) {
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
 
     if (!keyId || !keySecret) {
-      console.warn('⚠️ Razorpay keys not set - payments will not work');
+      throw new PaymentConfigError(
+        'Payments are not configured (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET missing).'
+      );
     }
 
-    razorpayClient = new Razorpay({
-      key_id: keyId || 'placeholder_key_id',
-      key_secret: keySecret || 'placeholder_key_secret',
-    });
+    razorpayClient = new Razorpay({ key_id: keyId, key_secret: keySecret });
   }
 
   return razorpayClient;
 }
 
-// Export getter for lazy use
-export const razorpay = {
-  orders: {
-    create: (options: any) => getRazorpayClient().orders.create(options),
-  },
-};
+/**
+ * The Razorpay SDK rejects with a plain object
+ * `{ statusCode, error: { code, description } }`, not an Error —
+ * normalise it so callers can show the real reason.
+ */
+export function toPaymentError(err: unknown): PaymentConfigError {
+  if (err instanceof PaymentConfigError) return err;
+  const e = err as { statusCode?: number; error?: { description?: string } };
+  if (e?.statusCode === 401) {
+    return new PaymentConfigError(
+      'Razorpay rejected the API keys (authentication failed). Check that RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are a matching pair from the same mode.'
+    );
+  }
+  const description = e?.error?.description;
+  if (description) return new PaymentConfigError(`Razorpay: ${description}`, 502);
+  return new PaymentConfigError(err instanceof Error ? err.message : 'Could not create the payment order', 500);
+}
 
 // ═══════════════════════════════════════════════════════════
 // 📋 Plan Configuration
@@ -88,8 +108,9 @@ export async function createRazorpayOrder({
 
     return order;
   } catch (error) {
-    console.error('❌ Razorpay order creation failed:', error);
-    throw error;
+    const err = toPaymentError(error);
+    console.error('❌ Razorpay order creation failed:', err.message);
+    throw err;
   }
 }
 
@@ -109,7 +130,7 @@ export function verifyPaymentSignature({
   try {
     const body = orderId + '|' + paymentId;
     const expectedSignature = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || '')
+      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET?.trim() || '')
       .update(body.toString())
       .digest('hex');
 

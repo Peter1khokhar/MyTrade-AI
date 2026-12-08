@@ -4,7 +4,7 @@ import { auth } from '@/lib/auth/auth';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
 import Payment from '@/lib/db/models/Payment';
-import { createRazorpayOrder, PLANS, PlanId } from '@/lib/payment/razorpay';
+import { createRazorpayOrder, PLANS, PlanId, PaymentConfigError } from '@/lib/payment/razorpay';
 
 // ═══════════════════════════════════════════════════════════
 // 🎯 Validation Schema
@@ -119,12 +119,12 @@ export async function POST(req: Request) {
     });
 
   } catch (error) {
-    console.error('❌ Create order error:', error);
+    console.error('❌ Create order error:', error instanceof Error ? error.message : error);
+    if (error instanceof PaymentConfigError) {
+      return NextResponse.json({ success: false, message: error.message }, { status: error.status });
+    }
     return NextResponse.json(
-      {
-        success: false,
-        message: error instanceof Error ? error.message : 'Order create नहीं हुआ',
-      },
+      { success: false, message: 'Could not create the payment order. Please try again.' },
       { status: 500 }
     );
   }

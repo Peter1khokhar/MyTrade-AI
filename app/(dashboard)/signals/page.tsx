@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Check, Loader2, Search, Sparkles, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -62,6 +62,11 @@ export default function SignalsPage() {
   const [error, setError] = useState('');
   const [signal, setSignal] = useState<any>(null);
   const { info } = useKillzone();
+  const resultRef = useRef<HTMLElement>(null);
+  const pairName = useMemo(
+    () => Object.values(PAIRS).flat().find((p) => p.symbol === pair)?.name ?? '',
+    [pair]
+  );
 
   useEffect(() => {
     if (!isLoading) return;
@@ -85,6 +90,10 @@ export default function SignalsPage() {
     setIsLoading(true);
     setError('');
     setSignal(null);
+    // Below the xl breakpoint the result sits under the form — bring it into view.
+    if (window.matchMedia('(max-width: 1279px)').matches) {
+      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
     try {
       const res = await fetch('/api/signals/generate', {
         method: 'POST',
@@ -137,8 +146,63 @@ export default function SignalsPage() {
       <div className="grid gap-6 xl:grid-cols-[400px_minmax(0,1fr)]">
         {/* Config panel */}
         <section className="panel h-fit xl:sticky xl:top-24">
+          {/* Action block — first thing on the page so the user never has to scroll to analyze */}
           <div className="border-b border-slate-100 p-5 dark:border-slate-800/70">
-            <p className="eyebrow">Instrument</p>
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="eyebrow">Selected</p>
+                <p className="mt-1 truncate text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
+                  {pair}
+                  <span className="ml-2 text-sm font-normal text-slate-500">{pairName}</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-5 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-950" role="radiogroup" aria-label="Timeframe">
+              {TIMEFRAMES.map((tf) => (
+                <button
+                  key={tf.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={timeframe === tf.value}
+                  onClick={() => setTimeframe(tf.value)}
+                  className={cn(
+                    'rounded-md py-1.5 text-center transition-colors',
+                    timeframe === tf.value
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  )}
+                >
+                  <span className="block text-[13px] font-semibold">{tf.label}</span>
+                  <span className="block text-[10px] opacity-70">{tf.type}</span>
+                </button>
+              ))}
+            </div>
+
+            {error && (
+              <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400">
+                <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={isLoading}
+              className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {isLoading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+              {isLoading ? 'Analyzing…' : `Analyze ${pair} · ${timeframe}`}
+            </button>
+            <p className="mt-2.5 text-center text-[11px] leading-relaxed text-slate-500">
+              AI analysis, not financial advice. Always use a stop loss and risk ≤1–2% per trade.
+            </p>
+          </div>
+
+          {/* Instrument picker */}
+          <div className="p-5">
+            <p className="eyebrow">Change instrument</p>
             <div className="relative mt-2.5">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
               <input
@@ -148,7 +212,7 @@ export default function SignalsPage() {
                 className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:border-slate-800 dark:bg-slate-950 dark:focus:border-blue-500"
               />
             </div>
-            <div className="mt-4 max-h-[320px] space-y-4 overflow-y-auto pr-1">
+            <div className="mt-4 max-h-[300px] space-y-4 overflow-y-auto pr-1">
               {Object.entries(filtered).map(([group, list]) => (
                 <div key={group}>
                   <p className="mb-1.5 text-[11px] font-medium text-slate-500">{group}</p>
@@ -160,6 +224,7 @@ export default function SignalsPage() {
                           key={p.symbol}
                           type="button"
                           onClick={() => setPair(p.symbol)}
+                          aria-pressed={active}
                           className={cn(
                             'flex items-center justify-between rounded-lg border px-3 py-2 text-left transition-colors',
                             active
@@ -181,53 +246,10 @@ export default function SignalsPage() {
               {Object.keys(filtered).length === 0 && <p className="py-6 text-center text-sm text-slate-500">No instrument matches “{query}”.</p>}
             </div>
           </div>
-
-          <div className="border-b border-slate-100 p-5 dark:border-slate-800/70">
-            <p className="eyebrow">Timeframe</p>
-            <div className="mt-2.5 grid grid-cols-5 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-950">
-              {TIMEFRAMES.map((tf) => (
-                <button
-                  key={tf.value}
-                  type="button"
-                  onClick={() => setTimeframe(tf.value)}
-                  className={cn(
-                    'rounded-md py-1.5 text-center transition-colors',
-                    timeframe === tf.value
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                  )}
-                >
-                  <span className="block text-[13px] font-semibold">{tf.label}</span>
-                  <span className="block text-[10px] opacity-70">{tf.type}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-5">
-            {error && (
-              <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400">
-                <AlertCircle className="mt-0.5 size-4 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={handleGenerate}
-              disabled={isLoading}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {isLoading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-              {isLoading ? 'Analyzing…' : `Analyze ${pair} · ${timeframe}`}
-            </button>
-            <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-500">
-              AI analysis, not financial advice. Always use a stop loss and risk ≤1–2% per trade.
-            </p>
-          </div>
         </section>
 
         {/* Result area */}
-        <section className="min-w-0">
+        <section ref={resultRef} className="min-w-0 scroll-mt-24">
           {isLoading ? (
             <div className="panel p-8">
               <div className="flex items-center gap-3">

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
 import { generateOTP, hashOTP } from '@/lib/auth/otp';
-import { resend, EMAIL_FROM } from '@/lib/email/resend';
+import { resend, EMAIL_FROM, EMAIL_FAILED_USER_MESSAGE } from '@/lib/email/resend';
 import { generateOTPEmailHTML } from '@/lib/email/templates/otp-email';
 
 const registerSchema = z.object({
@@ -84,7 +84,7 @@ export async function POST(req: Request) {
       });
     }
 
-    console.log(`✅ User created: ${user.email}, OTP: ${otp}`);
+    console.log(`✅ User saved (unverified): ${user.email}`);
 
     // 📧 Send verification email
     const { error: emailError } = await resend.emails.send({
@@ -99,11 +99,16 @@ export async function POST(req: Request) {
     });
 
     if (emailError) {
-      console.error('❌ Email send failed:', emailError);
-      // User is created, but email failed - still return success with warning
+      console.error(`❌ Verification email to ${user.email} failed: ${emailError.message}`);
+      if (process.env.NODE_ENV !== 'production') {
+        console.log(`🔧 [dev only] OTP for ${user.email}: ${otp}`);
+      }
+      // Don't make the user wait out the resend cooldown for an email that never went out.
+      user.lastVerificationSentAt = undefined;
+      await user.save();
       return NextResponse.json({
         success: true,
-        message: 'Account created. Email sending failed - use resend.',
+        message: EMAIL_FAILED_USER_MESSAGE,
         requiresVerification: true,
         email: email.toLowerCase(),
         emailWarning: true,

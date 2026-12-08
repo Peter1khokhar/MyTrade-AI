@@ -3,7 +3,7 @@ import { z } from 'zod';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
 import { generateOTP, hashOTP } from '@/lib/auth/otp';
-import { resend, EMAIL_FROM } from '@/lib/email/resend';
+import { resend, EMAIL_FROM, EMAIL_FAILED_USER_MESSAGE } from '@/lib/email/resend';
 import { generateOTPEmailHTML } from '@/lib/email/templates/otp-email';
 
 const schema = z.object({
@@ -78,7 +78,6 @@ export async function POST(req: Request) {
 
     await user.save();
 
-    console.log(`📧 Sending OTP to ${email}: ${otp}`);
 
     // 📤 Send email
     const { error: emailError } = await resend.emails.send({
@@ -93,10 +92,16 @@ export async function POST(req: Request) {
     });
 
     if (emailError) {
-      console.error('❌ Email send failed:', emailError);
+      console.error(`❌ Verification email to ${email} failed: ${emailError.message}`);
+      if (process.env.NODE_ENV !== 'production') {
+        console.log(`🔧 [dev only] OTP for ${email}: ${otp}`);
+      }
+      // Failed sends shouldn't count against the resend cooldown.
+      user.lastVerificationSentAt = undefined;
+      await user.save();
       return NextResponse.json(
-        { success: false, message: 'Email भेजने में error' },
-        { status: 500 }
+        { success: false, message: EMAIL_FAILED_USER_MESSAGE },
+        { status: 502 }
       );
     }
 

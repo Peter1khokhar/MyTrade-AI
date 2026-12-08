@@ -102,6 +102,11 @@ export default function PricingPage() {
         return;
       }
 
+      if (typeof window.Razorpay !== 'function') {
+        toast.error('Payment window could not load. Check your connection or disable ad-blockers, then retry.');
+        return;
+      }
+
       // 2. Open Razorpay Checkout
       const options = {
         key: data.keyId,
@@ -152,6 +157,13 @@ export default function PricingPage() {
       };
 
       const razorpay = new window.Razorpay(options);
+      razorpay.on('payment.failed', (response: { error?: { description?: string; reason?: string } }) => {
+        toast.error(
+          response.error?.description
+            ? `Payment failed: ${response.error.description}`
+            : 'Payment failed — please try again.'
+        );
+      });
       razorpay.open();
 
     } catch (error) {

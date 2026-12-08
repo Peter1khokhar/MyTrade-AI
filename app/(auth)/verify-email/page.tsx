@@ -35,7 +35,11 @@ function VerifyEmailContent() {
   const [otp, setOtp] = useState<string[]>(Array(6).fill(''));
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(
+    searchParams.get('sent') === '0'
+      ? "We couldn't send the code to your email. Tap “Resend code” to try again."
+      : ''
+  );
   const [success, setSuccess] = useState('');
   const [resendCooldown, setResendCooldown] = useState(0);
 
