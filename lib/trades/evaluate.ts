@@ -6,6 +6,8 @@
 //  • When TP1 is reached the stop moves to break-even and the trade
 //    keeps running for TP2 / TP3. It is a WIN (graded by the highest
 //    target reached) whether it later hits TP3, break-even or times out.
+//  • The result assumes a third of the position is closed at each target,
+//    and the rest at wherever the trade finally ends.
 //  • If one candle touches both the stop and a target, we assume the
 //    stop was hit first (we can't see inside the candle).
 //  • No TP1 and no stop by maxExitTime → TIMEOUT at the last close.
@@ -76,7 +78,11 @@ export function evaluateTrade(trade: EvalTrade, bars: EvalBar[], barSeconds: num
   let lastTime = startSec;
 
   const fav = (p: number) => s * (p - trade.entryPrice);
-  const r = (price: number) => Number((fav(price) / risk).toFixed(2));
+  // `price` is where the part of the position still open was closed.
+  const total = (price: number) => {
+    const banked = targets.slice(0, targetsHit).reduce((sum, t) => sum + fav(t), 0);
+    return Number(((banked + (3 - targetsHit) * fav(price)) / 3 / risk).toFixed(2));
+  };
   const done = (reason: ExitReason, price: number, t: number): EvalResult => ({
     closed: true,
     exitReason: reason,
@@ -85,7 +91,7 @@ export function evaluateTrade(trade: EvalTrade, bars: EvalBar[], barSeconds: num
     targetsHit,
     mfePrice: mfe,
     maePrice: mae,
-    rMultiple: reason === 'SL_HIT' ? -1 : targetsHit > 0 ? r(targets[targetsHit - 1]) : r(price),
+    rMultiple: total(price),
     barsUsed: used,
     evaluatedUntil: t,
   });
@@ -109,7 +115,7 @@ export function evaluateTrade(trade: EvalTrade, bars: EvalBar[], barSeconds: num
     if (stopTouched) {
       // Pessimistic: the stop wins any same-candle tie.
       if (targetsHit === 0) return done('SL_HIT', trade.sl, barEnd);
-      return done(`TP${targetsHit}_HIT` as ExitReason, targets[targetsHit - 1], barEnd);
+      return done(`TP${targetsHit}_HIT` as ExitReason, stop, barEnd);
     }
 
     while (targetsHit < 3 && s * (best - targets[targetsHit]) >= 0) {
@@ -123,7 +129,7 @@ export function evaluateTrade(trade: EvalTrade, bars: EvalBar[], barSeconds: num
   }
 
   if (nowMs / 1000 >= expirySec) {
-    if (targetsHit > 0) return done(`TP${targetsHit}_HIT` as ExitReason, targets[targetsHit - 1], Math.min(lastTime, expirySec));
+    if (targetsHit > 0) return done(`TP${targetsHit}_HIT` as ExitReason, lastClose, Math.min(lastTime, expirySec));
     return done('TIMEOUT', lastClose, Math.min(lastTime, expirySec));
   }
 

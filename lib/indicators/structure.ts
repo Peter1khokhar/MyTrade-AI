@@ -136,62 +136,68 @@ function detectSwingsWithLookback(bars: OHLCBar[], lookback: number): SwingPoint
 
 export function detectStructureEvents(
   bars: OHLCBar[],
-  swings: SwingPoint[]
+  swings: SwingPoint[],
+  lookback: number = 2
 ): StructureEvent[] {
   const events: StructureEvent[] = [];
   if (swings.length < 4) return events;
 
-  const highs = swings.filter((s) => s.type === 'HIGH');
-  const lows = swings.filter((s) => s.type === 'LOW');
+  // Walk the candles in time order. A level is broken only when a candle CLOSES
+  // beyond it (a wick through it is a liquidity sweep, not a break), and a swing
+  // can only be broken after it has been confirmed by the candles to its right.
+  let bias: 'BULLISH' | 'BEARISH' | 'NEUTRAL' = 'NEUTRAL';
+  let high: SwingPoint | null = null;
+  let low: SwingPoint | null = null;
+  let next = 0;
 
-  let lastBias: 'BULLISH' | 'BEARISH' | 'NEUTRAL' = 'NEUTRAL';
+  for (let i = 0; i < bars.length; i++) {
+    while (next < swings.length && swings[next].index + lookback <= i) {
+      const s = swings[next++];
+      if (s.type === 'HIGH') high = s;
+      else low = s;
+    }
 
-  // ─────────────────────────────────────────────
-  // Detect Bullish structure events (HIGHs breaking up)
-  // ─────────────────────────────────────────────
-  for (let i = 1; i < highs.length; i++) {
-    const prev = highs[i - 1];
-    const curr = highs[i];
-
-    if (curr.price > prev.price) {
-      const isCHoCH = (lastBias as string) === 'BEARISH';
+    if (high && bars[i].close > high.price) {
+      const isCHoCH = bias === 'BEARISH';
       events.push({
         type: isCHoCH ? 'CHoCH' : 'BOS',
         direction: 'BULLISH',
-        brokenLevel: prev.price,
-        breakIndex: curr.index,
-        description: isCHoCH
-          ? `🔄 CHoCH Bullish — broke above ${prev.price.toFixed(5)}`
-          : `📈 BOS Bullish — broke above ${prev.price.toFixed(5)}`,
+        brokenLevel: high.price,
+        breakIndex: i,
+        description: `${isCHoCH ? 'CHoCH' : 'BOS'} Bullish — closed above ${high.price.toFixed(5)}`,
       });
-      lastBias = 'BULLISH';
-    }
-  }
-
-  // ─────────────────────────────────────────────
-  // Detect Bearish structure events (LOWs breaking down)
-  // ─────────────────────────────────────────────
-  for (let i = 1; i < lows.length; i++) {
-    const prev = lows[i - 1];
-    const curr = lows[i];
-
-    if (curr.price < prev.price) {
-      const isCHoCH = lastBias === 'BULLISH';
+      bias = 'BULLISH';
+      high = null;
+    } else if (low && bars[i].close < low.price) {
+      const isCHoCH = bias === 'BULLISH';
       events.push({
         type: isCHoCH ? 'CHoCH' : 'BOS',
         direction: 'BEARISH',
-        brokenLevel: prev.price,
-        breakIndex: curr.index,
-        description: isCHoCH
-          ? `🔄 CHoCH Bearish — broke below ${prev.price.toFixed(5)}`
-          : `📉 BOS Bearish — broke below ${prev.price.toFixed(5)}`,
+        brokenLevel: low.price,
+        breakIndex: i,
+        description: `${isCHoCH ? 'CHoCH' : 'BOS'} Bearish — closed below ${low.price.toFixed(5)}`,
       });
-      lastBias = 'BEARISH';
+      bias = 'BEARISH';
+      low = null;
     }
   }
 
-  // Sort by breakIndex so events are chronological
-  return events.sort((a, b) => a.breakIndex - b.breakIndex);
+  return events;
+}
+
+/**
+ * An order block is used up once price has closed through it, or has already come
+ * back to it earlier. A touch within the last few candles is the retest we want to trade.
+ */
+const RETEST_BARS = 3;
+function isMitigated(bars: OHLCBar[], ob: { high: number; low: number }, from: number, direction: 'BULLISH' | 'BEARISH'): boolean {
+  for (let j = from; j < bars.length; j++) {
+    const through = direction === 'BULLISH' ? bars[j].close < ob.low : bars[j].close > ob.high;
+    if (through) return true;
+    const touched = direction === 'BULLISH' ? bars[j].low <= ob.high : bars[j].high >= ob.low;
+    if (touched && j < bars.length - RETEST_BARS) return true;
+  }
+  return false;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -221,18 +227,12 @@ export function detectOrderBlocks(
             low: bars[i].low,
             index: i,
             time: bars[i].time,
-            strength: calculateOBStrength(bars, i, event.direction),
+            strength: calculateOBStrength(bars, i),
             mitigated: false,
             description: `🟢 Bullish OB @ ${bars[i].low.toFixed(5)}–${bars[i].high.toFixed(5)}`,
           };
 
-          // Check if mitigated (price came back into OB after)
-          for (let j = breakIdx; j < bars.length; j++) {
-            if (bars[j].low <= ob.high && bars[j].low >= ob.low) {
-              ob.mitigated = true;
-              break;
-            }
-          }
+          ob.mitigated = isMitigated(bars, ob, breakIdx + 1, 'BULLISH');
 
           orderBlocks.push(ob);
           break;
@@ -248,17 +248,12 @@ export function detectOrderBlocks(
             low: bars[i].low,
             index: i,
             time: bars[i].time,
-            strength: calculateOBStrength(bars, i, event.direction),
+            strength: calculateOBStrength(bars, i),
             mitigated: false,
             description: `🔴 Bearish OB @ ${bars[i].low.toFixed(5)}–${bars[i].high.toFixed(5)}`,
           };
 
-          for (let j = breakIdx; j < bars.length; j++) {
-            if (bars[j].high >= ob.low && bars[j].high <= ob.high) {
-              ob.mitigated = true;
-              break;
-            }
-          }
+          ob.mitigated = isMitigated(bars, ob, breakIdx + 1, 'BEARISH');
 
           orderBlocks.push(ob);
           break;
@@ -273,8 +268,7 @@ export function detectOrderBlocks(
 
 function calculateOBStrength(
   bars: OHLCBar[],
-  obIndex: number,
-  direction: 'BULLISH' | 'BEARISH'
+  obIndex: number
 ): 'STRONG' | 'MODERATE' | 'WEAK' {
   const obCandle = bars[obIndex];
   const obSize = obCandle.high - obCandle.low;

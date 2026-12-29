@@ -1,10 +1,8 @@
-import { GoogleGenAI } from '@google/genai';
+import { generateJson } from '@/lib/ai/model';
 import connectDB from '@/lib/db/connect';
 import Trade from '@/lib/db/models/Trade';
 import LearningLog from '@/lib/db/models/LearningLog';
 import mongoose from 'mongoose';
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
 // ═══════════════════════════════════════════════════════════
 // 📊 Calculate trade statistics
@@ -169,63 +167,26 @@ Reply in EXACTLY this format:
 DO NOT return empty arrays. Every field MUST have content.
 `;
 
-try {
-  console.log('📤 Sending prompt to Gemini...');
-  
-  // 🔄 Retry logic for 503 errors
-  let response;
-  let lastError;
-  
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      console.log(`   🤖 Attempt ${attempt}/3...`);
-      
-      response = await ai.models.generateContent({
-        model: (process.env.GEMINI_MODEL as string) || 'gemini-2.5-flash',
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-        },
-      });
-      
-      console.log(`   ✅ Success on attempt ${attempt}`);
-      break;
-      
-    } catch (error: any) {
-      lastError = error;
-      console.log(`   ⚠️ Attempt ${attempt} failed:`, error.message);
-      
-      // अगर 503 है और last attempt नहीं है तो wait करो
-      if (attempt < 3 && (error.message?.includes('503') || error.message?.includes('UNAVAILABLE'))) {
-        const waitTime = attempt * 5000; // 5s, 10s
-        console.log(`   ⏳ Waiting ${waitTime}ms before retry...`);
-        await new Promise(resolve => setTimeout(resolve, waitTime));
-        continue;
-      }
-      
-      throw error;
-    }
-  }
-  
-  if (!response) {
-    throw lastError || new Error('All retry attempts failed');
-  }
-  
-    
-    const text = response.text || '';
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    
-    if (!jsonMatch) {
-      throw new Error('AI returned invalid JSON');
-    }
-    
-    return JSON.parse(jsonMatch[0]);
+  try {
+    const text = await generateJson(prompt);
+    const parsed = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? '');
+    if (!Array.isArray(parsed.lessons) || !Array.isArray(parsed.improvements) || !parsed.promptSummary) throw new Error('AI returned incomplete JSON');
+    return parsed;
   } catch (error) {
-    console.error('❌ AI Learning analysis failed:', error);
+    console.error('[learning] AI unavailable, using the measured stats:', error instanceof Error ? error.message : error);
+    const few = stats.tradesAnalyzed < 30;
     return {
-      lessons: ['Not enough data for lessons'],
-      improvements: ['Continue collecting more trades for analysis'],
-      promptSummary: 'Insufficient data for summary',
+      lessons: [
+        `${stats.wins} of ${stats.tradesAnalyzed} closed trades reached a target (${stats.winRate}%), ${stats.losses} were stopped out.`,
+        `The average result was ${stats.avgPips} pips per trade.`,
+        stats.bestPair ? `${stats.bestPair} did best (${stats.bestPairWinRate}%), ${stats.worstPair} did worst (${stats.worstPairWinRate}%).` : 'No pair has enough trades to compare yet.',
+      ],
+      improvements: [
+        few ? 'Collect at least 30 closed trades before changing anything. Smaller samples are mostly luck.' : `Be more selective on ${stats.worstPair || 'the weakest pair'}.`,
+        'Risk the same small share of the account on every trade.',
+        'Follow the stop. Do not move it further away.',
+      ],
+      promptSummary: few ? 'Too few trades to favour any pair or strategy yet.' : `Be selective on ${stats.worstPair || 'weak pairs'}.`,
     };
   }
 }

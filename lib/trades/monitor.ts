@@ -33,11 +33,13 @@ export async function monitorActiveTrades(opts: { userId?: string; notify?: bool
 
   const scope = opts.userId ? { userId: opts.userId } : {};
   // Also repair trades closed by the old monitor, which set WIN/LOSS without an exitReason
-  // and so were never counted in win-rate stats.
-  const trades = await Trade.find({
-    ...scope,
-    $or: [{ status: 'ACTIVE' }, { status: { $in: ['WIN', 'LOSS'] }, exitReason: { $exists: false } }],
-  });
+  // and so were never counted in win-rate stats. Only in the scheduled run: some are too old for
+  // the price feeds to cover, and retrying them held up the dashboard on every visit.
+  const trades = await Trade.find(
+    opts.userId
+      ? { ...scope, status: 'ACTIVE' }
+      : { $or: [{ status: 'ACTIVE' }, { status: { $in: ['WIN', 'LOSS'] }, exitReason: { $exists: false } }] }
+  );
 
   const summary: MonitorSummary = { checked: 0, closed: 0, repaired: 0, skippedPairs: [] };
   if (trades.length === 0) return summary;
@@ -101,13 +103,12 @@ export async function monitorActiveTrades(opts: { userId?: string; notify?: bool
       trade.lastCheckedAt = new Date(res.evaluatedUntil * 1000);
 
       if (res.closed && res.exitReason && res.exitPrice !== undefined) {
-        const s = trade.direction === 'BUY' ? 1 : -1;
         trade.status = 'CLOSED';
         trade.exitReason = res.exitReason;
         trade.exitPrice = Number(res.exitPrice.toFixed(digits));
         trade.exitTime = res.exitTime;
-        trade.pipsResult = Number(((s * (res.exitPrice - trade.entryPrice)) / pip).toFixed(1));
         trade.rResult = res.rMultiple;
+        trade.pipsResult = Number(((res.rMultiple! * Math.abs(trade.entryPrice - trade.sl)) / pip).toFixed(1));
         await trade.save();
 
         if (legacy) summary.repaired++;

@@ -23,6 +23,8 @@ export interface PromptParams {
   killzoneApplies: boolean;
   volumeReliable: boolean;
   learningContext?: string;
+  /** Setup the rule check found; the model reviews it rather than searching for its own */
+  candidate: { side: 'BUY' | 'SELL'; brokenLevel: number; ema200: number; scores: Record<string, number> };
 }
 
 function fmt(n: number, price: number) {
@@ -68,7 +70,7 @@ ${liq || '    - none'}`;
 export function buildICTSMCPrompt(p: PromptParams): string {
   const [htf, mid, entry] = p.frames;
 
-  return `You are a disciplined ICT / Smart Money Concepts analyst. Your job is to decide whether there is a high-probability trade on ${p.pair} right now, and to say "HOLD" when there is not. Saying HOLD on a mediocre setup is the correct, professional answer — most of the time the best trade is no trade.
+  return `You are a disciplined ICT / Smart Money Concepts analyst. A rule check found a possible ${p.candidate.side} on ${p.pair}. Review it like a senior trader looking for reasons NOT to take it: answer "${p.candidate.side}" only if the chart supports it, otherwise "HOLD". Saying HOLD on a mediocre setup is the correct, professional answer.
 
 ## Context
 - Instrument: ${p.pair} (${p.assetClass})
@@ -80,6 +82,10 @@ export function buildICTSMCPrompt(p: PromptParams): string {
 - Volume data: ${p.volumeReliable ? 'reliable' : 'NOT reliable for this instrument (spot FX has no centralised volume) — score volume and vwap as 0.5; they are excluded from the grade'}
 - Indicator values are computed on CLOSED candles only.
 
+## Setup to review
+- ${p.candidate.side}: the last ${entry.timeframe} candle closed ${p.candidate.side === 'BUY' ? 'above' : 'below'} its 20-candle range at ${fmt(p.candidate.brokenLevel, p.currentPrice)}, on the ${p.candidate.side === 'BUY' ? 'upper' : 'lower'} side of the 200 EMA (${fmt(p.candidate.ema200, p.currentPrice)})
+- Factors measured in code (0-1): ${JSON.stringify(p.candidate.scores)}
+
 ## Market data
 ${frameBlock(htf, p.currentPrice)}
 
@@ -88,7 +94,7 @@ ${frameBlock(mid, p.currentPrice)}
 ${frameBlock(entry, p.currentPrice)}
 ${p.learningContext ? `\n## Lessons from this trader's past results\n${p.learningContext}\n` : ''}
 ## How to decide
-Score each confluence factor from 0 to 1 for the direction you choose (if HOLD, score them for the better of the two directions):
+Score each confluence factor from 0 to 1 for the ${p.candidate.side}:
 1. killzone — trading inside a London / New York killzone
 2. htfBias — ${htf.timeframe} structure agrees with the direction
 3. midTFConfirm — ${mid.timeframe} structure confirms the ${htf.timeframe} bias
@@ -101,8 +107,8 @@ Score each confluence factor from 0 to 1 for the direction you choose (if HOLD, 
 10. vwap — price is on the correct side of VWAP
 
 Rules:
-- Never trade against the ${htf.timeframe} bias unless ${mid.timeframe} AND ${entry.timeframe} both show a CHoCH against it; if you do, say so in warnings.
-- If price is in the middle of a range with no nearby order block, FVG or liquidity event, answer HOLD.
+- Answer HOLD if ${htf.timeframe} and ${mid.timeframe} structure both oppose the ${p.candidate.side}, or if strong opposing structure sits just ahead of price.
+- Answer HOLD if the breakout looks exhausted: price already far from the broken level compared with ATR.
 - If RSI is extreme (>75 or <25) in the trade direction on the entry timeframe, lower confidence and add a warning.
 - Do NOT output any prices for entry, stop or targets — those are calculated from structure by the system.
 - Be specific: reference the actual levels above in your reason.
@@ -111,7 +117,7 @@ Rules:
 ## Output
 Return ONLY this JSON, no markdown:
 {
-  "signal": "BUY" | "SELL" | "HOLD",
+  "signal": "${p.candidate.side}" | "HOLD",
   "confidence": <0-100>,
   "strategy": "<e.g. Liquidity sweep + OB, FVG continuation, BOS continuation>",
   "reason": "<3-5 sentences referencing concrete levels and timeframes>",

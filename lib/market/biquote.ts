@@ -56,6 +56,15 @@ export interface MarketTick {
   changePercent: number; high?: number; low?: number; deltaPair: string;
 }
 
+/** The price feed sometimes drops a connection; one more try usually works. */
+async function retryOnce(call: () => Promise<any>): Promise<any> {
+  try {
+    return await call();
+  } catch {
+    return call();
+  }
+}
+
 export async function getSingleTick(symbol: string): Promise<MarketTick | null> {
   try {
     // Crypto aur Indices ke liye Yahoo use karo
@@ -77,7 +86,7 @@ export async function getSingleTick(symbol: string): Promise<MarketTick | null> 
 
     // Forex & Commodities ke liye Biquote
     const deltaPair = getDeltaPair(symbol);
-    const data: any = await bq.tick(deltaPair);
+    const data: any = await retryOnce(() => bq.tick(deltaPair));
     if (!data) return null;
     return {
       symbol, displaySymbol: getDisplayName(symbol), deltaPair,
@@ -98,7 +107,7 @@ export async function getMultipleTicks(symbols: string[]): Promise<MarketTick[]>
 export async function getOHLC(symbol: string, interval = '15m', limit = 100): Promise<any[]> {
   try {
     const deltaPair = getDeltaPair(symbol);
-    const bars: any[] = (await (bq as any).ohlc(deltaPair, { interval: interval as any, limit })) || [];
+    const bars: any[] = (await retryOnce(() => (bq as any).ohlc(deltaPair, { interval: interval as any, limit }))) || [];
     // Biquote returns `openTime` (ISO) — normalise to unix seconds in `time`, drop the forming bar.
     return bars
       .filter((b) => !b.isOpen)
@@ -118,10 +127,10 @@ export async function getOHLC(symbol: string, interval = '15m', limit = 100): Pr
 // Ranges are chosen to return comfortably more than 100 bars for each interval.
 const YAHOO_RANGE: Record<string, { interval: string; range: string }> = {
   '5m': { interval: '5m', range: '1mo' },
-  '15m': { interval: '15m', range: '10d' },
+  '15m': { interval: '15m', range: '1mo' },
   '30m': { interval: '30m', range: '1mo' },
   '1h': { interval: '60m', range: '3mo' },
-  '4h': { interval: '60m', range: '6mo' },
+  '4h': { interval: '60m', range: '1y' },
   '1d': { interval: '1d', range: '2y' },
   '1wk': { interval: '1wk', range: '5y' },
   '1mo': { interval: '1mo', range: '10y' },
