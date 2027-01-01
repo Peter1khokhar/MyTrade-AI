@@ -2,16 +2,17 @@ import { NextResponse } from 'next/server';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
 import { sendTelegramMessage } from '@/lib/telegram/send';
+import { isFromTelegram, readStartCode } from '@/lib/telegram/secure';
 
 // ═══════════════════════════════════════════════════════════
 // 📱 POST - Telegram Webhook Handler
 // ═══════════════════════════════════════════════════════════
 
 export async function POST(req: Request) {
+  if (!isFromTelegram(req)) return NextResponse.json({ ok: false }, { status: 401 });
   try {
     const update = await req.json();
 
-    console.log('📱 Telegram update received:', JSON.stringify(update, null, 2));
 
     // Handle different update types
     if (update.message) {
@@ -36,7 +37,6 @@ async function handleMessage(message: any) {
   const username = message.from?.username || '';
   const firstName = message.from?.first_name || 'there';
 
-  console.log(`💬 Message from ${chatId}: ${text}`);
 
   // Handle /start command
   if (text.startsWith('/start')) {
@@ -44,10 +44,11 @@ async function handleMessage(message: any) {
     const parts = text.split(' ');
     const startParam = parts[1];
 
-    if (startParam && startParam.startsWith('user_')) {
+    if (startParam) {
       // User ID from parameter
-      const userId = startParam.replace('user_', '');
-      await connectUserToTelegram(userId, chatId, username);
+      const userId = readStartCode(startParam);
+      if (userId) await connectUserToTelegram(userId, chatId, username);
+      else await sendTelegramMessage(chatId, '⌛ This link has expired.\n\nOpen your profile on MyTrade AI and press “Connect Telegram” again.');
     } else {
       // Generic start - show welcome
       await sendWelcomeMessage(chatId, firstName);
@@ -117,7 +118,6 @@ async function connectUserToTelegram(
     user.telegramConnected = true;
     await user.save();
 
-    console.log(`✅ Connected ${user.email} to Telegram (${chatId})`);
 
     await sendTelegramMessage(
       chatId,
@@ -170,7 +170,6 @@ async function disconnectUser(chatId: number) {
     user.telegramUsername = undefined;
     await user.save();
 
-    console.log(`✅ Disconnected ${user.email}`);
 
     await sendTelegramMessage(
       chatId,

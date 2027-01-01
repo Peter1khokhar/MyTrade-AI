@@ -166,7 +166,7 @@ function ResetPasswordContent() {
       const res = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, newPassword }),
+        body: JSON.stringify({ email, code: otp.join(''), newPassword }),
       });
 
       const data = await res.json();
@@ -193,7 +193,7 @@ function ResetPasswordContent() {
 
   if (!email) {
     return (
-      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg">
+      <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 shadow-lg">
         <CardContent className="p-8 text-center">
           <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
           <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
@@ -216,7 +216,7 @@ function ResetPasswordContent() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
     >
-      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg overflow-hidden">
+      <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 shadow-lg overflow-hidden">
         <CardHeader className="space-y-1 pb-4">
           <motion.div
             key={step}
@@ -226,8 +226,8 @@ function ResetPasswordContent() {
             className={cn(
               'flex items-center justify-center w-14 h-14 rounded-2xl mx-auto mb-4 shadow-lg',
               step === 'otp'
-                ? 'bg-gradient-to-br from-red-500 to-orange-500 shadow-red-500/20'
-                : 'bg-gradient-to-br from-green-500 to-emerald-500 shadow-green-500/20'
+                ? 'bg-secondary text-primary'
+                : 'bg-secondary text-primary'
             )}
           >
             {step === 'otp' ? (
@@ -480,7 +480,7 @@ function ResetPasswordContent() {
                   >
                     <Button
                       type="submit"
-                      className="w-full h-11 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-semibold shadow-lg shadow-green-500/20"
+                      className="w-full h-11 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
                       disabled={isResetting}
                     >
                       {isResetting ? (

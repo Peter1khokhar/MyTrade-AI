@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth/auth';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
 import { getBotLink } from '@/lib/telegram/send';
+import { ensureWebhook, makeStartCode } from '@/lib/telegram/secure';
 
 // ═══════════════════════════════════════════════════════════
 // 🔗 GET - Get Telegram Connect Link
@@ -13,12 +14,13 @@ export async function GET() {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login zaroori hai' },
+        { success: false, message: 'Please sign in' },
         { status: 401 }
       );
     }
 
-    const connectLink = getBotLink(`user_${session.user.id}`);
+    await ensureWebhook();
+    const connectLink = getBotLink(makeStartCode(session.user.id));
 
     return NextResponse.json({
       success: true,
@@ -43,7 +45,7 @@ export async function DELETE() {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json(
-        { success: false, message: 'Login zaroori hai' },
+        { success: false, message: 'Please sign in' },
         { status: 401 }
       );
     }

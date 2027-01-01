@@ -1,9 +1,9 @@
 import { Logo } from '@/components/brand/logo';
 
 const POINTS = [
-  { k: '3', v: 'timeframes analysed on every signal' },
-  { k: '10', v: 'point confluence score per setup' },
-  { k: '24/7', v: 'trade tracking until TP, SL or timeout' },
+  { k: '17', v: 'markets to look at' },
+  { k: '4', v: 'timeframes checked for a setup' },
+  { k: '₹0', v: 'while the signals are being tested' },
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -12,19 +12,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Brand panel */}
       <aside className="relative hidden overflow-hidden border-r border-slate-800 bg-slate-950 p-12 text-white lg:flex lg:flex-col">
         <div className="absolute inset-0 bg-grid opacity-40 [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]" />
-        <div className="absolute -left-40 -top-40 size-[520px] rounded-full bg-blue-600/20 blur-[120px]" />
         <div className="relative">
           <Logo onDark />
         </div>
         <div className="relative mt-auto max-w-lg">
           <h2 className="text-4xl font-semibold leading-[1.1] tracking-tight text-white">
-            Trade the setups that
-            <br />
-            <span className="text-slate-400">institutions actually take.</span>
+            Read the market with rules, not guesses.
           </h2>
           <p className="mt-5 text-[15px] leading-relaxed text-slate-400">
-            MyTrade AI reads market structure across H4, H1 and M15, scores confluence, and hands you a complete trade plan — then tracks how it
-            plays out so the model keeps improving.
+            MyTrade AI checks trend, structure, setup and entry, shows the plan with its stop and targets, and follows it on paper so you can see what
+            it is really worth.
           </p>
           <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-slate-800 pt-8">
             {POINTS.map((p) => (

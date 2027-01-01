@@ -51,7 +51,7 @@ export default function AdminRevenuePage() {
   if (!data) {
     return (
       <div className="text-center py-20">
-        <p className="text-sm font-light text-slate-500 dark:text-[#A1A1AA]">
+        <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)]">
           Failed to load revenue data
         </p>
       </div>
@@ -73,7 +73,7 @@ export default function AdminRevenuePage() {
             <IndianRupee className="w-5 h-5 text-amber-500" strokeWidth={1.5} />
             Revenue Analytics
           </h1>
-          <p className="text-sm font-light text-slate-500 dark:text-[#71717A] mt-1">
+          <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-1">
             Track earnings and subscription performance
           </p>
         </div>
@@ -88,7 +88,7 @@ export default function AdminRevenuePage() {
                 'px-2.5 py-1.5 rounded-md text-[11px] font-light transition-all',
                 range === r.value
                   ? 'bg-amber-500 text-white'
-                  : 'bg-slate-100 dark:bg-[#1F1F26] text-slate-600 dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white'
+                  : 'bg-slate-100 dark:bg-[var(--border)] text-slate-600 dark:text-[var(--muted-foreground)] hover:text-slate-900 dark:hover:text-white'
               )}
             >
               {r.label}
@@ -148,7 +148,7 @@ export default function AdminRevenuePage() {
                   <Icon className={cn('w-4 h-4', stat.color)} strokeWidth={1.5} />
                 </div>
               </div>
-              <p className="text-[10px] font-light text-slate-500 dark:text-[#71717A] uppercase tracking-wider mb-1">
+              <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mb-1">
                 {stat.label}
               </p>
               <p className="text-2xl font-light text-slate-900 dark:text-white tracking-tight mb-1">
@@ -161,7 +161,7 @@ export default function AdminRevenuePage() {
                     ? 'text-green-600 dark:text-green-400'
                     : stat.growthPositive === false
                     ? 'text-red-600 dark:text-red-400'
-                    : 'text-slate-500 dark:text-[#71717A]'
+                    : 'text-slate-500 dark:text-[var(--muted-foreground)]'
                 )}
               >
                 {stat.change}
@@ -182,7 +182,7 @@ export default function AdminRevenuePage() {
           <h2 className="text-sm font-normal text-slate-900 dark:text-white tracking-tight">
             Daily Revenue
           </h2>
-          <p className="text-[11px] font-light text-slate-500 dark:text-[#71717A] mt-0.5">
+          <p className="text-[11px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-0.5">
             Last {range} days
           </p>
         </div>
@@ -197,18 +197,18 @@ export default function AdminRevenuePage() {
                   key={day.date}
                   className="flex-1 min-w-[28px] flex flex-col items-center gap-1.5"
                 >
-                  <div className="text-[9px] font-light text-slate-500 dark:text-[#A1A1AA] font-mono">
+                  <div className="text-[9px] font-light text-slate-500 dark:text-[var(--muted-foreground)] font-mono">
                     ₹{day.revenue}
                   </div>
                   <motion.div
                     initial={{ height: 0 }}
                     animate={{ height: `${Math.max(height, 5)}%` }}
                     transition={{ delay: 0.3 + i * 0.02, duration: 0.4 }}
-                    className="w-full rounded-md bg-gradient-to-t from-amber-400 to-amber-500 dark:from-amber-500 dark:to-amber-400"
+                    className="w-full rounded-md bg-amber-400 dark:bg-amber-500"
                     style={{ minHeight: '12px' }}
                     title={`${day.date}: ₹${day.revenue}`}
                   />
-                  <div className="text-[9px] font-light text-slate-400 dark:text-[#71717A]">
+                  <div className="text-[9px] font-light text-slate-400 dark:text-[var(--muted-foreground)]">
                     {date.getDate()}/{date.getMonth() + 1}
                   </div>
                 </div>
@@ -216,7 +216,7 @@ export default function AdminRevenuePage() {
             })}
           </div>
         ) : (
-          <p className="text-center text-xs font-light text-slate-400 dark:text-[#71717A] py-10">
+          <p className="text-center text-xs font-light text-slate-400 dark:text-[var(--muted-foreground)] py-10">
             No revenue in the last {range} days
           </p>
         )}
@@ -252,11 +252,11 @@ export default function AdminRevenuePage() {
                     <span className="font-normal text-slate-900 dark:text-white capitalize">
                       {plan._id}
                     </span>
-                    <span className="font-light text-slate-500 dark:text-[#A1A1AA]">
+                    <span className="font-light text-slate-500 dark:text-[var(--muted-foreground)]">
                       ₹{plan.revenue.toLocaleString('en-IN')} ({plan.count})
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-100 dark:bg-[#1F1F26] rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-slate-100 dark:bg-[var(--border)] rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${percent}%` }}
@@ -264,9 +264,9 @@ export default function AdminRevenuePage() {
                       className={cn(
                         'h-full rounded-full',
                         plan._id === 'monthly' &&
-                          'bg-gradient-to-r from-amber-400 to-amber-500',
+                          'bg-amber-400',
                         plan._id === 'weekly' &&
-                          'bg-gradient-to-r from-blue-400 to-blue-500'
+                          'bg-blue-400'
                       )}
                     />
                   </div>
@@ -274,7 +274,7 @@ export default function AdminRevenuePage() {
               );
             })}
             {data.revenueByPlan.length === 0 && (
-              <p className="text-center text-xs font-light text-slate-400 dark:text-[#71717A] py-6">
+              <p className="text-center text-xs font-light text-slate-400 dark:text-[var(--muted-foreground)] py-6">
                 No revenue data yet
               </p>
             )}
@@ -307,12 +307,12 @@ export default function AdminRevenuePage() {
               return (
                 <div
                   key={user._id}
-                  className="flex items-center gap-2.5 p-2 rounded-lg bg-slate-50 dark:bg-[#1F1F26]"
+                  className="flex items-center gap-2.5 p-2 rounded-lg bg-slate-50 dark:bg-[var(--border)]"
                 >
                   <div className="w-5 h-5 rounded-md bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center text-[10px] font-medium text-amber-700 dark:text-amber-500">
                     {i + 1}
                   </div>
-                  <Avatar className="w-8 h-8 bg-gradient-to-br from-amber-500 to-red-500">
+                  <Avatar className="w-8 h-8 bg-amber-500">
                     {user.image ? (
                       <img
                         src={user.image}
@@ -329,7 +329,7 @@ export default function AdminRevenuePage() {
                     <p className="text-xs font-normal text-slate-900 dark:text-white truncate">
                       {user.name}
                     </p>
-                    <p className="text-[10px] font-light text-slate-500 dark:text-[#71717A] truncate">
+                    <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] truncate">
                       {user.email}
                     </p>
                   </div>
@@ -337,7 +337,7 @@ export default function AdminRevenuePage() {
                     <p className="text-xs font-normal text-amber-600 dark:text-amber-500">
                       ₹{user.totalSpent.toLocaleString('en-IN')}
                     </p>
-                    <p className="text-[10px] font-light text-slate-400 dark:text-[#71717A]">
+                    <p className="text-[10px] font-light text-slate-400 dark:text-[var(--muted-foreground)]">
                       {user.payments} payments
                     </p>
                   </div>
@@ -345,7 +345,7 @@ export default function AdminRevenuePage() {
               );
             })}
             {data.topPayingUsers.length === 0 && (
-              <p className="text-center text-xs font-light text-slate-400 dark:text-[#71717A] py-6">
+              <p className="text-center text-xs font-light text-slate-400 dark:text-[var(--muted-foreground)] py-6">
                 No paying users yet
               </p>
             )}

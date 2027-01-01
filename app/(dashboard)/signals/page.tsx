@@ -1,14 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, Check, Loader2, Search, Sparkles, Zap } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AlertCircle, Check, ChevronDown, Loader2, Moon, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { SignalCards } from '@/components/desk/signal-cards';
 import { SignalResult } from '@/components/signals/signal-result';
 import { useKillzone, sessionLabel } from '@/components/dashboard/session-status';
 
 const PAIRS: Record<string, { symbol: string; name: string }[]> = {
-  'Forex majors': [
+  Forex: [
     { symbol: 'EURUSD', name: 'Euro / US Dollar' },
     { symbol: 'GBPUSD', name: 'Pound / US Dollar' },
     { symbol: 'USDJPY', name: 'US Dollar / Yen' },
@@ -60,9 +61,11 @@ export default function SignalsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState('');
+  const [closed, setClosed] = useState('');
   const [signal, setSignal] = useState<any>(null);
   const { info } = useKillzone();
-  const resultRef = useRef<HTMLElement>(null);
+  /** On a phone the picker folds away once a signal is asked for, so the result gets the whole screen */
+  const [picking, setPicking] = useState(true);
   const pairName = useMemo(
     () => Object.values(PAIRS).flat().find((p) => p.symbol === pair)?.name ?? '',
     [pair]
@@ -89,11 +92,10 @@ export default function SignalsPage() {
     setStep(0);
     setIsLoading(true);
     setError('');
+    setClosed('');
     setSignal(null);
-    // Below the xl breakpoint the result sits under the form — bring it into view.
-    if (window.matchMedia('(max-width: 1279px)').matches) {
-      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-    }
+    setPicking(false);
+    window.scrollTo({ top: 0 });
     try {
       const res = await fetch('/api/signals/generate', {
         method: 'POST',
@@ -101,6 +103,10 @@ export default function SignalsPage() {
         body: JSON.stringify({ pair, timeframe }),
       });
       const data = await res.json();
+      if (data.closed) {
+        setClosed(data.message);
+        return;
+      }
       if (!data.success) {
         setError(data.message || 'Signal could not be generated.');
         toast.error(data.message || 'Signal could not be generated.');
@@ -108,7 +114,9 @@ export default function SignalsPage() {
       }
       setSignal(data.signal);
       const score = data.signal?.qualityScore ?? 0;
-      if (data.signal?.signal === 'HOLD') toast.message(`No high-probability setup on ${pair} right now.`);
+      if (data.signal?.signal === 'HOLD') toast.message(`No clear direction on ${pair} right now.`);
+      else if (data.signal?.setup === 'SUGGESTION')
+        toast.message(`${pair} leans ${data.signal.signal === 'BUY' ? 'up' : 'down'}. Suggestion only, keep it small.`);
       else if (score >= 8) toast.success(`High-quality setup on ${pair}`);
       else if (score >= 5) toast.message(`Moderate setup on ${pair} — size down.`);
       else toast.warning(`Weak setup on ${pair} — consider waiting.`);
@@ -121,95 +129,68 @@ export default function SignalsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight lg:text-[28px]">Signal generator</h1>
-          <p className="mt-1 text-sm text-slate-500">Multi-timeframe ICT/SMC analysis, scored for confluence and risk.</p>
-        </div>
-        {info && (
-          <div
-            className={cn(
-              'inline-flex items-center gap-2 self-start rounded-lg border px-3 py-1.5 text-xs font-medium sm:self-auto',
-              info.quality === 'PRIME'
-                ? 'border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-400'
-                : info.quality === 'GOOD'
-                ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                : 'border-slate-300 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
+    <div className="space-y-8">
+      {/* Picker, button and result share one screen; only the setups list sits below it */}
+      <div className="flex flex-col gap-3 md:h-[calc(100dvh-11.625rem)] md:min-h-[500px] lg:h-[calc(100dvh-7.125rem)]">
+        <div className="flex shrink-0 items-center justify-between gap-3">
+          <h1 className="text-xl font-semibold tracking-tight lg:text-2xl">Signal generator</h1>
+          <div className="flex items-center gap-3 text-xs font-medium">
+            {info && (
+              <span
+                className={cn(
+                  'hidden sm:inline',
+                  info.quality === 'PRIME' ? 'text-long' : info.quality === 'GOOD' ? 'text-warning' : 'text-slate-500'
+                )}
+              >
+                {sessionLabel(info.currentSession)}
+                {info.quality !== 'AVOID' && `, ${info.quality.toLowerCase()} window`}
+              </span>
             )}
-          >
-            {sessionLabel(info.currentSession)} · {info.quality === 'AVOID' ? 'low-liquidity window' : `${info.quality.toLowerCase()} window`}
+            <a href="#live-setups" className="inline-flex min-h-9 items-center gap-1 text-slate-500 transition-colors hover:text-foreground">
+              Live setups <ChevronDown className="size-3.5" />
+            </a>
           </div>
-        )}
-      </div>
+        </div>
 
-      <div className="grid gap-6 xl:grid-cols-[400px_minmax(0,1fr)]">
-        {/* Config panel */}
-        <section className="panel h-fit xl:sticky xl:top-24">
-          {/* Action block — first thing on the page so the user never has to scroll to analyze */}
-          <div className="border-b border-slate-100 p-5 dark:border-slate-800/70">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="eyebrow">Selected</p>
-                <p className="mt-1 truncate text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
-                  {pair}
-                  <span className="ml-2 text-sm font-normal text-slate-500">{pairName}</span>
-                </p>
+        <div className="grid min-h-0 flex-1 gap-3 md:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[356px_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[392px_minmax(0,1fr)]">
+          {/* Phone only: what was asked, and the way back to the picker */}
+          {!picking && (
+            <div className="panel flex items-center justify-between gap-3 px-4 py-2 md:hidden">
+              <p className="truncate text-sm font-semibold">
+                {pair} <span className="font-normal text-slate-500">{timeframe}, {pairName}</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => setPicking(true)}
+                disabled={isLoading}
+                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[10px] border border-border px-3 text-sm font-medium disabled:opacity-50"
+              >
+                <SlidersHorizontal className="size-4" /> Change
+              </button>
+            </div>
+          )}
+
+          {/* 1. Market  2. Timeframe  3. Analyze */}
+          <section aria-label="Signal options" className={cn('panel min-h-0 flex-col gap-3 p-4', picking ? 'flex' : 'hidden md:flex')}>
+            <div className="flex shrink-0 items-center gap-3">
+              <h2 className="shrink-0 text-sm font-semibold">Choose a pair</h2>
+              <div className="relative ml-auto w-full max-w-44 max-sm:hidden">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search"
+                  aria-label="Search pairs"
+                  className="h-8 w-full rounded-lg border border-border bg-transparent pl-8 pr-2 text-sm outline-none placeholder:text-slate-500 focus:border-ring"
+                />
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-5 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-950" role="radiogroup" aria-label="Timeframe">
-              {TIMEFRAMES.map((tf) => (
-                <button
-                  key={tf.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={timeframe === tf.value}
-                  onClick={() => setTimeframe(tf.value)}
-                  className={cn(
-                    'rounded-md py-1.5 text-center transition-colors',
-                    timeframe === tf.value
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                  )}
-                >
-                  <span className="block text-[13px] font-semibold">{tf.label}</span>
-                  <span className="block text-[10px] opacity-70">{tf.type}</span>
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleGenerate}
-              disabled={isLoading}
-              className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {isLoading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-              {isLoading ? 'Analyzing…' : `Analyze ${pair} · ${timeframe}`}
-            </button>
-            <p className="mt-2.5 text-center text-[11px] leading-relaxed text-slate-500">
-              AI analysis, not financial advice. Always use a stop loss and risk ≤1–2% per trade.
-            </p>
-          </div>
-
-          {/* Instrument picker */}
-          <div className="p-5">
-            <p className="eyebrow">Change instrument</p>
-            <div className="relative mt-2.5">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search EURUSD, Gold, Bitcoin…"
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:border-slate-800 dark:bg-slate-950 dark:focus:border-blue-500"
-              />
-            </div>
-            <div className="mt-4 max-h-[300px] space-y-4 overflow-y-auto pr-1">
+            <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto">
               {Object.entries(filtered).map(([group, list]) => (
-                <div key={group}>
-                  <p className="mb-1.5 text-[11px] font-medium text-slate-500">{group}</p>
-                  <div className="grid grid-cols-2 gap-1.5">
+                <div key={group} className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-2">
+                  <p className="flex h-11 items-center text-xs text-slate-500 md:h-[34px]">{group}</p>
+                  <div className="grid grid-cols-4 gap-1.5 md:max-lg:grid-cols-3">
                     {list.map((p) => {
                       const active = p.symbol === pair;
                       return (
@@ -218,93 +199,104 @@ export default function SignalsPage() {
                           type="button"
                           onClick={() => setPair(p.symbol)}
                           aria-pressed={active}
+                          title={p.name}
                           className={cn(
-                            'flex items-center justify-between rounded-lg border px-3 py-2 text-left transition-colors',
-                            active
-                              ? 'border-blue-500 bg-blue-500/[0.07] ring-1 ring-blue-500'
-                              : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:hover:border-slate-700 dark:hover:bg-slate-800/40'
+                            'h-11 rounded-lg border text-[11.5px] font-semibold tracking-tight transition-colors md:h-[34px] xl:text-xs',
+                            active ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-foreground hover:bg-secondary'
                           )}
                         >
-                          <span className="min-w-0">
-                            <span className="block text-[13px] font-semibold text-slate-900 dark:text-white">{p.symbol}</span>
-                            <span className="block truncate text-[11px] text-slate-500">{p.name}</span>
-                          </span>
-                          {active && <Check className="size-3.5 shrink-0 text-blue-600 dark:text-blue-400" />}
+                          {p.symbol}
                         </button>
                       );
                     })}
                   </div>
                 </div>
               ))}
-              {Object.keys(filtered).length === 0 && <p className="py-6 text-center text-sm text-slate-500">No instrument matches “{query}”.</p>}
+              {Object.keys(filtered).length === 0 && <p className="py-6 text-center text-sm text-slate-500">No pair matches “{query}”.</p>}
             </div>
-          </div>
-        </section>
 
-        {/* Result area */}
-        <section ref={resultRef} className="min-w-0 scroll-mt-24">
-          {isLoading ? (
-            <div className="panel p-8">
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-blue-500/10">
-                  <Loader2 className="size-5 animate-spin text-blue-600 dark:text-blue-400" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold">Analyzing {pair}</p>
-                  <p className="text-xs text-slate-500">Usually takes 10–30 seconds</p>
-                </div>
-              </div>
-              <ol className="mt-8 space-y-4">
-                {STEPS.map((s, i) => (
-                  <li key={s} className="flex items-center gap-3 text-sm">
-                    <span
-                      className={cn(
-                        'flex size-5 items-center justify-center rounded-full border text-[10px] font-semibold',
-                        i < step
-                          ? 'border-green-500 bg-green-500 text-white'
-                          : i === step
-                          ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                          : 'border-slate-300 text-slate-400 dark:border-slate-700'
-                      )}
-                    >
-                      {i < step ? <Check className="size-3" /> : i + 1}
-                    </span>
-                    <span className={cn(i <= step ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-600')}>{s}</span>
-                    {i === step && <Loader2 className="size-3.5 animate-spin text-slate-400" />}
-                  </li>
+            <div className="shrink-0">
+              <h2 className="mb-2 text-sm font-semibold">Timeframe</h2>
+              <div className="grid grid-cols-5 gap-1 rounded-[10px] bg-secondary p-1" role="radiogroup" aria-label="Timeframe">
+                {TIMEFRAMES.map((tf) => (
+                  <button
+                    key={tf.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={timeframe === tf.value}
+                    onClick={() => setTimeframe(tf.value)}
+                    className={cn(
+                      'min-h-10 rounded-[7px] text-center transition-colors',
+                      timeframe === tf.value ? 'bg-background text-foreground shadow-sm' : 'text-slate-500 hover:text-foreground'
+                    )}
+                  >
+                    <span className="block text-[13px] font-semibold leading-4">{tf.label}</span>
+                    <span className="block text-[10.5px] leading-3">{tf.type}</span>
+                  </button>
                 ))}
-              </ol>
-            </div>
-          ) : signal ? (
-            <SignalResult signal={signal} />
-          ) : error ? (
-            <div className="panel flex min-h-[320px] flex-col items-center justify-center p-8 text-center">
-              <span className="flex size-12 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/10">
-                <AlertCircle className="size-5 text-red-600 dark:text-red-400" />
-              </span>
-              <h2 className="mt-5 text-lg font-semibold">Analysis didn’t complete</h2>
-              <p className="mt-1.5 max-w-md text-sm text-slate-500">{error}</p>
-              <button
-                type="button"
-                onClick={handleGenerate}
-                className="mt-5 inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-medium transition-colors hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
-              >
-                <Sparkles className="size-4" /> Try again
+              </div>
+              <button type="button" onClick={handleGenerate} disabled={isLoading} className="btn-primary mt-3 h-12 w-full !text-[15px]">
+                {isLoading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+                {isLoading ? `Analyzing ${pair}` : `Analyze ${pair} on ${timeframe}`}
               </button>
+              <p className="mt-2 text-center text-[11px] text-slate-500">Not financial advice. Always use a stop loss.</p>
             </div>
-          ) : (
-            <div className="panel flex min-h-[420px] flex-col items-center justify-center bg-grid p-8 text-center">
-              <span className="flex size-12 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <Zap className="size-5 text-blue-600 dark:text-blue-400" />
-              </span>
-              <h2 className="mt-5 text-lg font-semibold">Ready when you are</h2>
-              <p className="mt-1.5 max-w-md text-sm text-slate-500">
-                Choose an instrument and timeframe. You’ll get direction, entry, stop, three targets, a 10-point confluence breakdown and the risks
-                the model sees.
-              </p>
-            </div>
-          )}
-        </section>
+          </section>
+
+          {/* Result: same screen, same height */}
+          <section aria-label="Signal" aria-live="polite" className={cn('min-h-0 min-w-0', picking && 'max-md:hidden')}>
+            {isLoading ? (
+              <div className="panel flex h-full flex-col justify-center p-6 lg:p-10">
+                <p className="text-lg font-semibold">Reading {pair}</p>
+                <p className="mt-1 text-sm text-slate-500">Usually takes 10 to 30 seconds</p>
+                <ol className="mt-6 space-y-3.5">
+                  {STEPS.map((s, i) => (
+                    <li key={s} className="flex items-center gap-3 text-sm">
+                      <span
+                        className={cn(
+                          'flex size-5 shrink-0 items-center justify-center rounded-full',
+                          i < step ? 'bg-primary text-primary-foreground' : i === step ? 'text-primary' : 'border border-border'
+                        )}
+                      >
+                        {i < step ? <Check className="size-3" strokeWidth={3} /> : i === step ? <Loader2 className="size-4 animate-spin" /> : null}
+                      </span>
+                      <span className={i <= step ? 'text-foreground' : 'text-slate-500'}>{s}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : signal ? (
+              <SignalResult signal={signal} />
+            ) : closed ? (
+              <div className="panel flex h-full min-h-72 flex-col items-center justify-center p-8 text-center">
+                <Moon className="size-7 text-warning" />
+                <h2 className="mt-4 text-lg font-semibold">Market closed</h2>
+                <p className="mt-1.5 max-w-md text-sm text-slate-500">{closed}</p>
+                <p className="mt-3 max-w-md text-sm text-slate-500">BTCUSD and ETHUSD trade every day, weekends and holidays too.</p>
+              </div>
+            ) : error ? (
+              <div className="panel flex h-full min-h-72 flex-col items-center justify-center p-8 text-center">
+                <AlertCircle className="size-7 text-short" />
+                <h2 className="mt-4 text-lg font-semibold">Analysis didn’t complete</h2>
+                <p className="mt-1.5 max-w-md text-sm text-slate-500">{error}</p>
+                <button type="button" onClick={handleGenerate} className="mt-5 inline-flex h-11 items-center gap-2 rounded-[10px] border border-border px-4 text-sm font-medium hover:bg-secondary">
+                  <Sparkles className="size-4" /> Try again
+                </button>
+              </div>
+            ) : (
+              <div className="panel flex h-full flex-col items-center justify-center p-8 text-center">
+                <h2 className="text-lg font-semibold">Your signal will show here</h2>
+                <p className="mt-1.5 max-w-sm text-sm text-slate-500">
+                  Direction, entry, stop, three targets, how past trades like it went, and the risks.
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
+
+      <div id="live-setups" className="scroll-mt-20">
+        <SignalCards />
       </div>
     </div>
   );

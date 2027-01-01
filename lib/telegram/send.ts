@@ -12,6 +12,10 @@ function getBotToken(): string {
   return token;
 }
 
+export function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 // ═══════════════════════════════════════════════════════════
 // 📤 Send Message
 // ═══════════════════════════════════════════════════════════
@@ -47,7 +51,6 @@ export async function sendTelegramMessage(
       return { success: false, error: data.description };
     }
 
-    console.log(`✅ Telegram message sent to ${chatId}`);
     return { success: true };
 
   } catch (error) {

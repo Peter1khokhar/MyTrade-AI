@@ -76,7 +76,7 @@ export default function AdminUsersPage() {
           <UsersIcon className="w-5 h-5 text-amber-500" strokeWidth={1.5} />
           Users Management
         </h1>
-        <p className="text-sm font-light text-slate-500 dark:text-[#71717A] mt-1">
+        <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-1">
           {pagination?.total || 0} total users
         </p>
       </motion.div>
@@ -91,7 +91,7 @@ export default function AdminUsersPage() {
         {/* Search */}
         <div className="relative">
           <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-[#71717A]"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-[var(--muted-foreground)]"
             strokeWidth={1.5}
           />
           <Input
@@ -101,7 +101,7 @@ export default function AdminUsersPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            className="pl-9 h-10 bg-slate-50 dark:bg-[#1F1F26] border-0 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-[#71717A] text-sm font-light"
+            className="pl-9 h-10 bg-slate-50 dark:bg-[var(--border)] border-0 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-[var(--muted-foreground)] text-sm font-light"
           />
         </div>
 
@@ -109,7 +109,7 @@ export default function AdminUsersPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {/* Plan Filter */}
           <div>
-            <p className="text-[10px] font-light text-slate-500 dark:text-[#71717A] mb-1.5 uppercase tracking-wider">
+            <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mb-1.5 uppercase tracking-wider">
               Plan
             </p>
             <div className="flex flex-wrap gap-1">
@@ -124,7 +124,7 @@ export default function AdminUsersPage() {
                     'px-2 py-1 rounded-md text-[11px] font-light transition-all',
                     planFilter === p
                       ? 'bg-amber-500 text-white'
-                      : 'bg-slate-100 dark:bg-[#1F1F26] text-slate-600 dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white'
+                      : 'bg-slate-100 dark:bg-[var(--border)] text-slate-600 dark:text-[var(--muted-foreground)] hover:text-slate-900 dark:hover:text-white'
                   )}
                 >
                   {p}
@@ -135,7 +135,7 @@ export default function AdminUsersPage() {
 
           {/* Status Filter */}
           <div>
-            <p className="text-[10px] font-light text-slate-500 dark:text-[#71717A] mb-1.5 uppercase tracking-wider">
+            <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mb-1.5 uppercase tracking-wider">
               Status
             </p>
             <div className="flex flex-wrap gap-1">
@@ -150,7 +150,7 @@ export default function AdminUsersPage() {
                     'px-2 py-1 rounded-md text-[11px] font-light transition-all',
                     statusFilter === s
                       ? 'bg-amber-500 text-white'
-                      : 'bg-slate-100 dark:bg-[#1F1F26] text-slate-600 dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white'
+                      : 'bg-slate-100 dark:bg-[var(--border)] text-slate-600 dark:text-[var(--muted-foreground)] hover:text-slate-900 dark:hover:text-white'
                   )}
                 >
                   {s}
@@ -161,7 +161,7 @@ export default function AdminUsersPage() {
 
           {/* Sort */}
           <div>
-            <p className="text-[10px] font-light text-slate-500 dark:text-[#71717A] mb-1.5 uppercase tracking-wider">
+            <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mb-1.5 uppercase tracking-wider">
               Sort By
             </p>
             <div className="flex flex-wrap gap-1">
@@ -173,7 +173,7 @@ export default function AdminUsersPage() {
                     'px-2 py-1 rounded-md text-[11px] font-light transition-all',
                     sort === s.value
                       ? 'bg-amber-500 text-white'
-                      : 'bg-slate-100 dark:bg-[#1F1F26] text-slate-600 dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white'
+                      : 'bg-slate-100 dark:bg-[var(--border)] text-slate-600 dark:text-[var(--muted-foreground)] hover:text-slate-900 dark:hover:text-white'
                   )}
                 >
                   {s.label}
@@ -211,10 +211,10 @@ export default function AdminUsersPage() {
       {!isLoading && users.length === 0 && (
         <div className="text-center py-16">
           <UsersIcon
-            className="w-10 h-10 text-slate-300 dark:text-[#27272A] mx-auto mb-3"
+            className="w-10 h-10 text-slate-300 dark:text-[var(--border)] mx-auto mb-3"
             strokeWidth={1}
           />
-          <p className="text-sm font-light text-slate-500 dark:text-[#A1A1AA]">
+          <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)]">
             No users found
           </p>
         </div>
@@ -223,7 +223,7 @@ export default function AdminUsersPage() {
       {/* Pagination */}
       {!isLoading && pagination && pagination.pages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-xs font-light text-slate-500 dark:text-[#71717A]">
+          <p className="text-xs font-light text-slate-500 dark:text-[var(--muted-foreground)]">
             Page {pagination.page} of {pagination.pages}
           </p>
           <div className="flex gap-2">
@@ -232,7 +232,7 @@ export default function AdminUsersPage() {
               size="sm"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="bg-slate-50 dark:bg-[#1F1F26] border-0 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[#27272A] h-8"
+              className="bg-slate-50 dark:bg-[var(--border)] border-0 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[var(--border)] h-8"
             >
               <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Button>
@@ -241,7 +241,7 @@ export default function AdminUsersPage() {
               size="sm"
               onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
               disabled={page === pagination.pages}
-              className="bg-slate-50 dark:bg-[#1F1F26] border-0 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[#27272A] h-8"
+              className="bg-slate-50 dark:bg-[var(--border)] border-0 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[var(--border)] h-8"
             >
               <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Button>

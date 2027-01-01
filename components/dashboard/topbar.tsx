@@ -17,6 +17,7 @@ import { Logo } from '@/components/brand/logo';
 import { MobileSidebar } from './mobile-sidebar';
 import { ThemeToggle } from './theme-toggle';
 import { SessionStatus } from './session-status';
+import { SystemStatus } from './system-status';
 import { findNavItem } from './nav-config';
 import { cn } from '@/lib/utils';
 
@@ -54,7 +55,7 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-[color-mix(in_oklab,var(--background)_82%,transparent)] px-4 backdrop-blur-xl dark:border-slate-800/80 lg:px-8">
+      <header className="sticky top-0 z-20 flex h-[66px] items-center justify-between gap-4 border-b border-border bg-background px-4 lg:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -65,7 +66,7 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
             <Menu className="size-5" />
           </button>
           <div className="lg:hidden">
-            <Logo href="/dashboard" />
+            <Logo href="/dashboard" className="max-[480px]:[&>span:last-child]:sr-only" />
           </div>
           <div className="hidden min-w-0 lg:block">
             <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{current?.title ?? 'MyTrade AI'}</p>
@@ -73,12 +74,13 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 lg:gap-2">
-          <SessionStatus />
+        <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
+          <SystemStatus />
+          <SessionStatus className="whitespace-nowrap md:hidden 2xl:flex" />
 
           <Link
             href="/signals"
-            className="hidden h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-[13px] font-medium text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200 sm:inline-flex"
+            className="btn-primary shrink-0 whitespace-nowrap h-9 max-sm:!hidden px-3 !text-[13px] sm:inline-flex"
           >
             <Zap className="size-3.5" strokeWidth={2.2} />
             New signal
@@ -101,7 +103,7 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
 
           <DropdownMenu>
             <DropdownMenuTrigger className="ml-1 flex cursor-pointer items-center gap-2.5 rounded-lg p-1 outline-none transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">
-              <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-xs font-semibold text-white">
+              <span className="flex size-8 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-slate-900 dark:bg-slate-700 dark:text-white">
                 {initials}
               </span>
               <span className="hidden pr-1 text-left xl:block">
@@ -135,7 +137,7 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
       {/* Mobile drawer */}
       <div
         className={cn(
-          'fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden',
+          'fixed inset-0 z-40 bg-slate-950/60 transition-opacity duration-300 lg:hidden',
           mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
         )}
         onClick={() => setMobileOpen(false)}
@@ -143,14 +145,14 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
       />
       <div
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-[var(--background)] shadow-2xl transition-transform duration-300 ease-out dark:border-slate-800 lg:hidden',
+          'fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-[var(--background)] shadow-2xl transition-transform duration-300 ease-out dark:border-border lg:hidden',
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         )}
         role="dialog"
         aria-modal="true"
         aria-label="Navigation"
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
+        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4 dark:border-border">
           <Logo href="/dashboard" />
           <button
             type="button"

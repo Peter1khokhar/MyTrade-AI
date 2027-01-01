@@ -1,10 +1,21 @@
-import NextAuth from 'next-auth';
+import NextAuth, { CredentialsSignin } from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
 import bcrypt from 'bcryptjs';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
+import { hit, ipOf, isOver } from './rate-limit';
 import { authConfig } from './auth.config';
+
+/** The code reaches the login page, which shows the matching text from LOGIN_ERRORS. */
+class LoginError extends CredentialsSignin {
+  constructor(code: string) {
+    super();
+    this.code = code;
+  }
+}
+
+const WINDOW = 15 * 60;
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
@@ -27,43 +38,49 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
       },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          throw new Error('Email and password are required');
+      async authorize(credentials, request) {
+        if (typeof credentials?.email !== 'string' || typeof credentials?.password !== 'string' || !credentials.email || !credentials.password) {
+          throw new LoginError('missing');
         }
+        const email = credentials.email.trim().toLowerCase();
+        const from = `login:${email}:${ipOf(request)}`;
 
         await connectDB();
 
+        // Wrong tries count per address and network, and more loosely per address alone.
+        if ((await isOver(from, 8, WINDOW)) || (await isOver(`login:${email}`, 40, WINDOW))) throw new LoginError('locked');
+
         const user = await User.findOne({
-          email: credentials.email,
+          email,
         }).select('+password');
 
         if (!user) {
-          throw new Error('No account found with this email');
+          throw new LoginError('no_account');
         }
 
         // User created via Google - no password
         if (!user.password) {
-          throw new Error('This account uses Google sign-in. Please continue with Google.');
+          throw new LoginError('google');
         }
 
         const isPasswordValid = await bcrypt.compare(
-          credentials.password as string,
+          credentials.password,
           user.password
         );
 
         if (!isPasswordValid) {
-          throw new Error('Incorrect password');
+          await Promise.all([hit(from, 8, WINDOW), hit(`login:${email}`, 40, WINDOW)]);
+          throw new LoginError('password');
         }
 
          // 🆕 Check if account is active
         if (!user.isActive) {
-          throw new Error('Please verify your email to activate your account.');
+          throw new LoginError('unverified');
         }
 
         // Email verification check
         if (!user.isEmailVerified) {
-          throw new Error('Please verify your email first');
+          throw new LoginError('unverified');
         }
 
         return {
@@ -95,9 +112,13 @@ async signIn({ user, account }) {
       const existingUser = await User.findOne({ email });
 
       if (existingUser) {
+        // Someone else may have signed up with this address and never proved it is theirs:
+        // their password must not open the real owner's account.
+        if (!existingUser.isEmailVerified) await User.updateOne({ _id: existingUser._id }, { $unset: { password: 1 } });
         // Update existing user
-        existingUser.image = user.image || existingUser.image || undefined,
+        existingUser.image = user.image || existingUser.image || undefined;
         existingUser.isEmailVerified = true;
+        existingUser.isActive = true;
         if (
           !existingUser.provider ||
           existingUser.provider === 'credentials'
@@ -117,6 +138,7 @@ async signIn({ user, account }) {
           image: user.image || undefined,
           provider: 'google',
           isEmailVerified: true,
+          isActive: true,
           plan: 'free',
           watchlist: ['EURUSD', 'GBPUSD', 'XAUTUSD'],
         });

@@ -44,7 +44,7 @@ export function SessionStatus({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'hidden items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs dark:border-slate-800 dark:bg-slate-900 md:flex',
+        'hidden items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs dark:border-border dark:bg-slate-900 md:flex',
         className
       )}
       title={info?.recommendation}

@@ -30,6 +30,7 @@ import {
 import { signOut } from 'next-auth/react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { PAYMENTS_ENABLED } from '@/lib/payment/enabled';
 
 interface UserData {
   id: string;
@@ -162,7 +163,7 @@ export default function ProfilePage() {
   const getPlanBadge = () => {
     if (user.isSpecial) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-purple-50 text-purple-700 rounded-md border border-purple-100">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-secondary text-primary rounded-md border border-border">
           <Star className="w-3 h-3" fill="currentColor" />
           Special
         </span>
@@ -170,7 +171,7 @@ export default function ProfilePage() {
     }
     if (isPro && !isExpired) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-orange-50 text-orange-700 rounded-md border border-orange-100">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-secondary text-primary rounded-md border border-border">
           <Crown className="w-3 h-3" />
           {user.plan === 'weekly' ? 'Weekly Pro' : 'Monthly Pro'}
         </span>
@@ -178,13 +179,13 @@ export default function ProfilePage() {
     }
     if (isExpired) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-red-50 text-red-700 rounded-md border border-red-100">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-red-500/15 text-short rounded-md border border-border">
           Expired
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-gray-50 text-gray-700 rounded-md border border-gray-200">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-secondary text-muted-foreground rounded-md border border-border">
         Free
       </span>
     );
@@ -200,15 +201,15 @@ export default function ProfilePage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 p-6 lg:p-8">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-border p-6 lg:p-8">
           <div className="flex flex-col lg:flex-row gap-6">
             {/* Left: Avatar + Basic Info */}
             <div className="flex gap-5 flex-1">
-              <Avatar className="w-20 h-20 lg:w-24 lg:h-24 flex-shrink-0 border-2 border-gray-100 dark:border-slate-800">
+              <Avatar className="w-20 h-20 lg:w-24 lg:h-24 flex-shrink-0 border-2 border-gray-100 dark:border-border">
                 {user.image ? (
                   <AvatarImage src={user.image} alt={user.name} />
                 ) : (
-                  <AvatarFallback className="bg-gradient-to-br from-orange-500 to-red-500 text-white text-2xl font-medium">
+                  <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-medium">
                     {initials}
                   </AvatarFallback>
                 )}
@@ -249,7 +250,7 @@ export default function ProfilePage() {
             <div className="flex flex-row lg:flex-col gap-2 lg:w-40">
               <Button
                 onClick={() => router.push('/settings')}
-                className="flex-1 lg:flex-none h-10 bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium rounded-lg"
+                className="flex-1 lg:flex-none h-10 bg-primary text-primary-foreground hover:brightness-105 text-sm font-medium rounded-lg"
               >
                 <Settings className="w-4 h-4 mr-2" />
                 Edit Profile
@@ -276,29 +277,29 @@ export default function ProfilePage() {
             label: 'Total Signals',
             value: signalCount,
             icon: Zap,
-            color: 'text-blue-600',
-            bg: 'bg-blue-50',
+            color: 'text-primary',
+            bg: 'bg-secondary',
           },
           {
             label: 'Watchlist',
             value: user.watchlist.length,
             icon: Target,
-            color: 'text-green-600',
-            bg: 'bg-green-50',
+            color: 'text-primary',
+            bg: 'bg-secondary',
           },
           {
             label: 'Days Left',
             value: user.isSpecial ? '∞' : daysRemaining,
             icon: Calendar,
-            color: 'text-purple-600',
-            bg: 'bg-purple-50',
+            color: 'text-primary',
+            bg: 'bg-secondary',
           },
           {
             label: 'Total Spent',
             value: `₹${user.totalSpent}`,
             icon: CreditCard,
-            color: 'text-orange-600',
-            bg: 'bg-orange-50',
+            color: 'text-primary',
+            bg: 'bg-secondary',
           },
         ].map((stat, i) => {
           const Icon = stat.icon;
@@ -308,7 +309,7 @@ export default function ProfilePage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 p-4 hover:shadow-md hover:border-gray-300 dark:hover:border-slate-700 transition-all"
+              className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-border p-4 hover:shadow-md hover:border-gray-300 dark:hover:border-slate-700 transition-all"
             >
               <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center mb-3', stat.bg)}>
                 <Icon className={cn('w-4 h-4', stat.color)} strokeWidth={1.75} />
@@ -335,7 +336,7 @@ export default function ProfilePage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 p-6"
+            className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-border p-6"
           >
             <div className="flex items-center gap-2 mb-1">
               <Send className="w-4 h-4 text-orange-500" strokeWidth={1.75} />
@@ -408,7 +409,7 @@ export default function ProfilePage() {
                 <Button
                   onClick={handleConnectTelegram}
                   disabled={isConnecting}
-                  className="w-full h-11 bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium rounded-lg"
+                  className="w-full h-11 bg-primary text-primary-foreground hover:brightness-105 text-sm font-medium rounded-lg"
                 >
                   {isConnecting ? (
                     <>
@@ -440,7 +441,7 @@ export default function ProfilePage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 p-6"
+            className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-border p-6"
           >
             <div className="flex items-center gap-2 mb-5">
               <Shield className="w-4 h-4 text-orange-500" strokeWidth={1.75} />
@@ -450,7 +451,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-4">
-              <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-slate-800">
+              <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-border">
                 <div className="flex items-center gap-3">
                   <UserIcon className="w-4 h-4 text-gray-400" strokeWidth={1.75} />
                   <span className="text-sm text-gray-600 dark:text-slate-400">Account ID</span>
@@ -460,7 +461,7 @@ export default function ProfilePage() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-slate-800">
+              <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-border">
                 <div className="flex items-center gap-3">
                   <Shield className="w-4 h-4 text-gray-400" strokeWidth={1.75} />
                   <span className="text-sm text-gray-600 dark:text-slate-400">Plan</span>
@@ -484,7 +485,7 @@ export default function ProfilePage() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-slate-800">
+              <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-border">
                 <div className="flex items-center gap-3">
                   <Calendar className="w-4 h-4 text-gray-400" strokeWidth={1.75} />
                   <span className="text-sm text-gray-600 dark:text-slate-400">Member Since</span>
@@ -514,17 +515,17 @@ export default function ProfilePage() {
         {/* RIGHT COLUMN - 1/3 width */}
         <div className="space-y-6">
           {/* Upgrade CTA */}
-          {!user.isSpecial && !isPro && (
+          {PAYMENTS_ENABLED && !user.isSpecial && !isPro && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="bg-gradient-to-br from-orange-500 to-red-500 rounded-xl p-6 text-white"
+              className="bg-primary rounded-xl p-6 text-primary-foreground"
             >
               <Crown className="w-8 h-8 mb-3" strokeWidth={1.75} />
               <h3 className="text-base font-medium mb-2">Upgrade to Pro</h3>
               <p className="text-xs opacity-90 mb-4 leading-relaxed">
-                Unlock unlimited signals, priority AI, and advanced features.
+                See what the paid plan includes.
               </p>
               <Button
                 onClick={() => router.push('/pricing')}
@@ -540,7 +541,7 @@ export default function ProfilePage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 p-6"
+            className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-border p-6"
           >
             <div className="flex items-center gap-2 mb-4">
               <Sparkles className="w-4 h-4 text-orange-500" strokeWidth={1.75} />
@@ -565,7 +566,7 @@ export default function ProfilePage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
-            className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 p-6"
+            className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-border p-6"
           >
             <div className="flex items-center gap-2 mb-4">
               <FileText className="w-4 h-4 text-orange-500" strokeWidth={1.75} />

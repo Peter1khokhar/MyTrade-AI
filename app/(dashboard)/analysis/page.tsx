@@ -22,7 +22,8 @@ import { toast } from 'sonner';
 
 const PAIRS = [
   'EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'NZDUSD', 'USDCAD',
-  'XAUTUSD', 'PAXGUSD', 'XAGUSD', 'USOIL', 'XCUUSD',
+  'XAUTUSD', 'PAXGUSD', 'XAGUSD', 'XCUUSD', 'USOIL', 'UKOIL',
+  'BTCUSD', 'ETHUSD', 'NAS100', 'US30',
 ];
 
 export default function AnalysisPage() {
@@ -62,9 +63,9 @@ export default function AnalysisPage() {
   };
 
   const getBiasColor = (bias: string) => {
-    if (bias === 'BULLISH') return 'from-green-500 to-emerald-500';
-    if (bias === 'BEARISH') return 'from-red-500 to-rose-500';
-    return 'from-amber-500 to-orange-500';
+    if (bias === 'BULLISH') return 'bg-green-500/15 text-long';
+    if (bias === 'BEARISH') return 'bg-red-500/15 text-short';
+    return 'bg-amber-500/10 text-warning';
   };
 
   const getBiasIcon = (bias: string) => {
@@ -96,7 +97,7 @@ export default function AnalysisPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.4 }}
       >
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900">
           <CardHeader>
             <CardTitle className="text-lg text-slate-900 dark:text-white">
               🎯 Select Pair
@@ -113,7 +114,7 @@ export default function AnalysisPage() {
                   className={cn(
                     'px-4 py-2 rounded-lg text-sm font-medium transition-all border',
                     pair === p
-                      ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white border-transparent shadow-md shadow-blue-500/20'
+                      ? 'bg-primary text-primary-foreground border-transparent'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600 hover:bg-blue-50 dark:hover:bg-slate-700'
                   )}
                 >
@@ -140,7 +141,7 @@ export default function AnalysisPage() {
               <Button
                 onClick={handleAnalyze}
                 disabled={isLoading}
-                className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-lg shadow-blue-500/20"
+                className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
               >
                 {isLoading ? (
                   <>
@@ -169,11 +170,11 @@ export default function AnalysisPage() {
             transition={{ duration: 0.5 }}
             className="space-y-4"
           >
-            <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 overflow-hidden">
               {/* Market Bias Banner */}
               <div
                 className={cn(
-                  'bg-gradient-to-r p-6 text-white',
+                  'p-6',
                   getBiasColor(analysis.analysis.marketBias)
                 )}
               >
@@ -182,14 +183,14 @@ export default function AnalysisPage() {
                     {(() => {
                       const Icon = getBiasIcon(analysis.analysis.marketBias);
                       return (
-                        <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center">
+                        <div className="w-16 h-16 bg-background/40 rounded-xl flex items-center justify-center">
                           <Icon className="w-8 h-8" />
                         </div>
                       );
                     })()}
                     <div>
                       <p className="text-sm opacity-90">Market Bias</p>
-                      <h2 className="text-3xl font-bold">
+                      <h2 className="text-3xl font-bold !text-current">
                         {analysis.analysis.marketBias}
                       </h2>
                       <p className="text-sm opacity-90 mt-1">
@@ -288,7 +289,7 @@ export default function AnalysisPage() {
                 </div>
 
                 {/* ICT Concepts */}
-                <div className="p-4 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 rounded-xl border border-indigo-100 dark:border-indigo-900">
+                <div className="p-4 bg-indigo-50 dark:bg-indigo-950/30 rounded-xl border border-indigo-100 dark:border-indigo-900">
                   <p className="text-sm font-bold text-indigo-900 dark:text-indigo-300 mb-3">
                     🧠 ICT/SMC Concepts
                   </p>
@@ -432,7 +433,7 @@ export default function AnalysisPage() {
                 )}
 
                 {/* Recommendation */}
-                <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 rounded-xl border border-blue-200 dark:border-blue-900">
+                <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-xl border border-blue-200 dark:border-blue-900">
                   <p className="text-sm font-bold text-blue-900 dark:text-blue-300 mb-2">
                     🎯 Recommendation
                   </p>

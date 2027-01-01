@@ -142,7 +142,7 @@ export default function HistoryPage() {
       >
         {/* Total Signals */}
         <motion.div variants={staggerItem} whileHover={{ y: -4 }}>
-          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
+          <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
@@ -163,7 +163,7 @@ export default function HistoryPage() {
 
         {/* BUY Signals */}
         <motion.div variants={staggerItem} whileHover={{ y: -4 }}>
-          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
+          <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
@@ -184,7 +184,7 @@ export default function HistoryPage() {
 
         {/* SELL Signals */}
         <motion.div variants={staggerItem} whileHover={{ y: -4 }}>
-          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
+          <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
@@ -205,7 +205,7 @@ export default function HistoryPage() {
 
         {/* High Confidence */}
         <motion.div variants={staggerItem} whileHover={{ y: -4 }}>
-          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
+          <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
@@ -232,7 +232,7 @@ export default function HistoryPage() {
         animate="visible"
         transition={{ delay: 0.2 }}
       >
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-3">
               <Filter className="w-4 h-4 text-slate-500 dark:text-slate-400" />
@@ -257,7 +257,7 @@ export default function HistoryPage() {
                       className={cn(
                         'px-3 py-1 rounded-lg text-xs font-medium transition-all border',
                         pairFilter === p
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20'
+                          ? 'bg-primary text-primary-foreground border-primary'
                           : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600'
                       )}
                     >
@@ -282,7 +282,7 @@ export default function HistoryPage() {
                       className={cn(
                         'px-3 py-1 rounded-lg text-xs font-medium transition-all border',
                         signalFilter === s
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20'
+                          ? 'bg-primary text-primary-foreground border-primary'
                           : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600'
                       )}
                     >
@@ -310,12 +310,12 @@ export default function HistoryPage() {
           initial="hidden"
           animate="visible"
         >
-          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900">
             <CardContent className="p-12 text-center">
               <motion.div
                 animate={{ y: [0, -10, 0] }}
                 transition={{ duration: 2, repeat: Infinity }}
-                className="w-16 h-16 bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-950 dark:to-purple-950 rounded-2xl flex items-center justify-center mx-auto mb-4"
+                className="w-16 h-16 bg-blue-100 dark:bg-blue-950 rounded-2xl flex items-center justify-center mx-auto mb-4"
               >
                 <AlertCircle className="w-8 h-8 text-blue-600 dark:text-blue-400" />
               </motion.div>
@@ -350,7 +350,7 @@ export default function HistoryPage() {
                 whileHover={{ y: -2, scale: 1.005 }}
                 transition={{ duration: 0.2 }}
               >
-                <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg transition-all">
+                <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 hover:shadow-lg transition-all">
                   <CardContent className="p-4">
                     <div className="flex items-start gap-4">
                       {/* Signal Icon */}

@@ -1,7 +1,7 @@
 import { generateJson } from '@/lib/ai/model';
 import connectDB from '@/lib/db/connect';
 import Trade from '@/lib/db/models/Trade';
-import LearningLog from '@/lib/db/models/LearningLog';
+import LearningLog, { LEARNING_ENGINE } from '@/lib/db/models/LearningLog';
 import mongoose from 'mongoose';
 
 // ═══════════════════════════════════════════════════════════
@@ -206,6 +206,7 @@ export async function analyzeLearning(userId: string) {
     const trades = await Trade.find({
       userId: new mongoose.Types.ObjectId(userId),
       status: 'CLOSED',
+      setup: { $exists: true },
     })
       .sort({ exitTime: -1 })
       .limit(50)
@@ -224,7 +225,8 @@ export async function analyzeLearning(userId: string) {
     console.log('📊 Stats:', stats);
     
     const lastLog = await LearningLog.findOne({ 
-      userId: new mongoose.Types.ObjectId(userId) 
+      userId: new mongoose.Types.ObjectId(userId),
+      engine: LEARNING_ENGINE,
     }).sort({ createdAt: -1 });
     
     const promptVersion = lastLog ? lastLog.promptVersion + 1 : 1;
@@ -241,6 +243,7 @@ export async function analyzeLearning(userId: string) {
       periodStart,
       periodEnd,
       promptVersion,
+      engine: LEARNING_ENGINE,
       ...stats,
       lessons: aiAnalysis.lessons || [],
       improvements: aiAnalysis.improvements || [],
@@ -274,12 +277,14 @@ export async function autoTriggerLearning(userId: string) {
     await connectDB();
     
     const lastLog = await LearningLog.findOne({ 
-      userId: new mongoose.Types.ObjectId(userId) 
+      userId: new mongoose.Types.ObjectId(userId),
+      engine: LEARNING_ENGINE,
     }).sort({ createdAt: -1 });
     
     const tradesSinceLastLog = await Trade.countDocuments({
       userId: new mongoose.Types.ObjectId(userId),
       status: 'CLOSED',
+      setup: { $exists: true },
       exitTime: lastLog ? { $gt: lastLog.createdAt } : { $exists: true },
     });
     

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
+import { PAYMENTS_ENABLED, PAYMENTS_OFF } from '@/lib/payment/enabled';
 import connectDB from '@/lib/db/connect';
 import Payment from '@/lib/db/models/Payment';
 import Subscription from '@/lib/db/models/Subscription';
@@ -32,6 +33,7 @@ function verifyWebhookSignature(
 // ═══════════════════════════════════════════════════════════
 
 export async function POST(req: Request) {
+  if (!PAYMENTS_ENABLED) return NextResponse.json({ success: false, message: PAYMENTS_OFF }, { status: 503 });
   try {
     const body = await req.text();
     const signature = req.headers.get('x-razorpay-signature');

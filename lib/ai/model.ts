@@ -48,6 +48,7 @@ const blockedUntil = new Map<string, number>();
 const block = (id: string, ms: number) => blockedUntil.set(id, Date.now() + ms);
 const isBlocked = (id: string) => (blockedUntil.get(id) ?? 0) > Date.now();
 let keyError: Error | null = null;
+let lastAnswerAt = 0;
 
 async function readCache(key: string): Promise<string | null> {
   try {
@@ -92,6 +93,7 @@ export async function generateJson(prompt: string, opts: GenerateOptions = {}): 
         config: { responseMimeType: 'application/json', temperature: opts.temperature ?? 0.2, abortSignal: AbortSignal.timeout(timeout) },
       });
       const text = res.text || '';
+      lastAnswerAt = Date.now();
       if (opts.cache && text && (opts.isValid?.(text) ?? true)) {
         const { key, ttlSec } = opts.cache;
         await AiCache.updateOne({ key }, { $set: { text, expiresAt: new Date(Date.now() + ttlSec * 1000) } }, { upsert: true }).catch(() => {});
@@ -114,4 +116,13 @@ export async function generateJson(prompt: string, opts: GenerateOptions = {}): 
     }
   }
   throw toProviderError(lastError);
+}
+
+export type AiState = 'online' | 'ready' | 'busy' | 'off';
+
+/** What this server really knows about the AI right now, without spending a request. */
+export function aiState(): AiState {
+  if (!process.env.GEMINI_API_KEY || isBlocked('key')) return 'off';
+  if (modelChain().every(isBlocked)) return 'busy';
+  return Date.now() - lastAnswerAt < 30 * 60_000 ? 'online' : 'ready';
 }

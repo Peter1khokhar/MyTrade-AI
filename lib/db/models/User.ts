@@ -27,6 +27,9 @@ export interface IUser extends Document {
   telegramConnected: boolean;
   
   watchlist: string[];
+
+  /** Risk rules; anything missing uses the defaults in lib/trades/risk.ts */
+  risk?: { balance?: number; riskPct?: number; dailyLossPct?: number; maxOpen?: number; pauseAfterLosses?: number };
   
   // Email Verification
   isActive: boolean;
@@ -130,6 +133,14 @@ const UserSchema = new Schema<IUser>(
     watchlist: {
       type: [String],
       default: ['EURUSD', 'GBPUSD', 'XAUTUSD', 'BTCUSD', 'NAS100'],
+    },
+    
+    risk: {
+      balance: Number,
+      riskPct: Number,
+      dailyLossPct: Number,
+      maxOpen: Number,
+      pauseAfterLosses: Number,
     },
     
      // 🆕 Account Status

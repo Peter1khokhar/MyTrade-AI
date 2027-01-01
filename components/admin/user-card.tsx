@@ -56,7 +56,7 @@ export function UserCard({ user }: UserCardProps) {
       );
     }
     return (
-      <Badge className="bg-slate-100 dark:bg-[#27272A] text-slate-600 dark:text-[#A1A1AA] border-0 text-[10px] px-1.5 py-0 h-4 font-light">
+      <Badge className="bg-slate-100 dark:bg-[var(--border)] text-slate-600 dark:text-[var(--muted-foreground)] border-0 text-[10px] px-1.5 py-0 h-4 font-light">
         Free
       </Badge>
     );
@@ -71,10 +71,10 @@ export function UserCard({ user }: UserCardProps) {
               className={cn(
                 'w-10 h-10',
                 isSpecial
-                  ? 'bg-gradient-to-br from-amber-500 to-red-500'
+                  ? 'bg-amber-500'
                   : isPro
-                  ? 'bg-gradient-to-br from-blue-600 to-purple-600'
-                  : 'bg-slate-200 dark:bg-[#27272A]'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-slate-200 dark:bg-[var(--border)]'
               )}
             >
               {user.image ? (
@@ -97,7 +97,7 @@ export function UserCard({ user }: UserCardProps) {
                 </p>
                 {getPlanBadge()}
               </div>
-              <p className="text-xs font-light text-slate-500 dark:text-[#71717A] truncate">
+              <p className="text-xs font-light text-slate-500 dark:text-[var(--muted-foreground)] truncate">
                 {user.email}
               </p>
               {user.lastPayment && (
@@ -109,7 +109,7 @@ export function UserCard({ user }: UserCardProps) {
             </div>
 
             <ChevronRight
-              className="w-4 h-4 text-slate-400 dark:text-[#71717A] group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all"
+              className="w-4 h-4 text-slate-400 dark:text-[var(--muted-foreground)] group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all"
               strokeWidth={1.5}
             />
           </div>

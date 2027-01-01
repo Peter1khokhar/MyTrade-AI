@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { requireAdmin, adminErrorStatus } from '@/lib/auth/admin-check';
 import connectDB from '@/lib/db/connect';
 import Signal from '@/lib/db/models/Signal';
+import { Types } from 'mongoose';
+import { SYSTEM_USER } from '@/lib/trades/system-user';
 import Trade from '@/lib/db/models/Trade';
 import User from '@/lib/db/models/User';
 
@@ -47,7 +49,7 @@ export async function GET() {
     // 🏆 Top Performing Pairs (by win rate)
     // ───────────────────────────────────────────────
     const topPerformingPairs = await Trade.aggregate([
-      { $match: { status: 'CLOSED', exitTime: { $gte: monthStart } } },
+      { $match: { status: 'CLOSED', exitTime: { $gte: monthStart }, userId: { $ne: new Types.ObjectId(SYSTEM_USER) } } },
       {
         $group: {
           _id: '$pair',

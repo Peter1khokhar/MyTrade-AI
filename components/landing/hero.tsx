@@ -20,25 +20,24 @@ function TicketPreview() {
 
   return (
     <div className="relative mx-auto w-full max-w-5xl">
-      <div className="absolute -inset-x-10 -top-10 bottom-0 -z-10 rounded-[40px] bg-blue-600/15 blur-3xl dark:bg-blue-500/10" />
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40">
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10 dark:border-border dark:bg-slate-900 dark:shadow-black/40">
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-border">
           <div className="flex gap-1.5">
             <span className="size-2.5 rounded-full bg-slate-200 dark:bg-slate-700" />
             <span className="size-2.5 rounded-full bg-slate-200 dark:bg-slate-700" />
             <span className="size-2.5 rounded-full bg-slate-200 dark:bg-slate-700" />
           </div>
-          <span className="text-[11px] text-slate-400">Sample signal · illustrative</span>
+          <span className="text-[11px] text-slate-400">Example with made-up prices</span>
         </div>
         <div className="grid text-left md:grid-cols-[1.1fr_1fr]">
-          <div className="border-b border-slate-100 p-6 dark:border-slate-800 md:border-b-0 md:border-r">
+          <div className="border-b border-slate-100 p-6 dark:border-border md:border-b-0 md:border-r">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="flex size-10 items-center justify-center rounded-lg bg-green-500/15 text-green-600 dark:text-green-400">
                   <ArrowUpRight className="size-5" />
                 </span>
                 <div>
-                  <p className="text-[11px] text-slate-500">XAUUSD · 15m · Liquidity sweep</p>
+                  <p className="text-[11px] text-slate-500">XAUUSD 15m, liquidity sweep</p>
                   <p className="text-xl font-semibold text-green-600 dark:text-green-400">Long</p>
                 </div>
               </div>
@@ -80,7 +79,7 @@ function TicketPreview() {
                 </li>
               ))}
             </ul>
-            <p className="eyebrow mb-2 mt-6">AI reasoning</p>
+            <p className="eyebrow mb-2 mt-6">Why</p>
             <p className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
               Sell-side liquidity below the Asian low was swept into an H1 bullish order block during the London killzone, followed by an M15
               break of structure…
@@ -99,43 +98,38 @@ export function LandingHero() {
       <div className="mx-auto max-w-7xl px-5 text-center lg:px-8">
         <a
           href="#how"
-          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600 shadow-sm transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
+          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600 shadow-sm transition-colors hover:border-slate-300 dark:border-border dark:bg-slate-900 dark:text-slate-400"
         >
-          <span className="rounded-full bg-blue-600 px-1.5 py-px text-[10px] font-semibold text-white">New</span>
-          Self-learning signals that adapt to your results
-          <ArrowRight className="size-3" />
+          <span className="rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold text-primary-foreground">Test</span>
+          Free while the signals are being tested
         </a>
 
-        <h1 className="mx-auto mt-7 max-w-4xl text-[44px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-6xl lg:text-[76px]">
-          Institutional analysis.
-          <br />
-          <span className="bg-gradient-to-b from-slate-500 to-slate-400 bg-clip-text text-transparent dark:from-slate-400 dark:to-slate-600">
-            In seconds.
-          </span>
+        <h1 className="mx-auto mt-7 max-w-4xl text-[44px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-6xl lg:text-[68px]">
+          Every trade idea, with the reasons and the risk.
         </h1>
 
         <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-500 sm:text-lg">
-          MyTrade AI reads market structure across three timeframes, scores ICT/SMC confluence and gives you a complete trade plan — entry, stop
-          and three targets — for Forex, Gold, Crypto and Indices.
+          MyTrade AI checks trend, structure and entry by fixed rules, then shows the entry, stop and targets. It also tells you when to stay out, and
+          how the same setup did in past tests.
         </p>
 
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
             href="/register"
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-700"
+            className="inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Start free <ArrowRight className="size-4" />
           </Link>
           <Link
             href="/login"
-            className="inline-flex h-12 items-center rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+            className="inline-flex h-12 items-center rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-border dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
           >
             Sign in
           </Link>
         </div>
 
         <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500">
-          {['Free plan, no card required', 'Telegram alerts', 'Every signal auto-tracked'].map((t) => (
+          {['No card needed', 'Paper trades only, no real orders', 'No profit promises'].map((t) => (
             <li key={t} className="flex items-center gap-1.5">
               <Check className="size-3.5 text-green-500" /> {t}
             </li>

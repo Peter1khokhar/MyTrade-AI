@@ -26,19 +26,19 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors',
+                      'group relative flex items-center min-h-11 gap-3 rounded-[9px] px-3 py-2 text-[13.5px] lg:min-h-0 font-medium transition-colors',
                       active
-                        ? 'bg-slate-100 text-slate-900 dark:bg-slate-800/70 dark:text-white'
+                        ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
                         : 'text-slate-500 hover:bg-slate-100/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/40 dark:hover:text-white'
                     )}
                   >
                     {active && (
-                      <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-blue-500" aria-hidden />
+                      <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-primary" aria-hidden />
                     )}
                     <Icon
                       className={cn(
                         'size-[17px] shrink-0',
-                        active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300'
+                        active ? 'text-primary' : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300'
                       )}
                       strokeWidth={1.9}
                     />
@@ -54,24 +54,15 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function UpgradeCard({ onNavigate }: { onNavigate?: () => void }) {
+/** While the app is free, this points at the test that decides whether paid plans ever come. */
+export function TestingCard({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="p-3">
-      <Link
-        href="/pricing"
-        onClick={onNavigate}
-        className="group block rounded-xl border border-slate-200 bg-gradient-to-b from-white to-slate-50 p-4 transition-colors hover:border-slate-300 dark:border-slate-800 dark:from-slate-900 dark:to-slate-950 dark:hover:border-slate-700"
-      >
-        <div className="flex items-center justify-between">
-          <span className="rounded-md bg-blue-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-            Pro
-          </span>
-          <ArrowUpRight className="size-4 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-        </div>
-        <p className="mt-2.5 text-sm font-semibold text-slate-900 dark:text-white">Unlimited signals</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-          Auto-scanner, Telegram alerts and priority model access.
+      <Link href="/performance" onClick={onNavigate} className="group block rounded-xl border border-border bg-card p-4 transition-colors hover:bg-accent">
+        <p className="flex items-center justify-between text-sm font-semibold">
+          Free while testing <ArrowUpRight className="size-4 text-slate-400" />
         </p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-500">See if the signals really make a profit.</p>
       </Link>
     </div>
   );
@@ -79,12 +70,12 @@ export function UpgradeCard({ onNavigate }: { onNavigate?: () => void }) {
 
 export function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white/70 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-950/60 lg:flex">
-      <div className="flex h-16 items-center px-5">
-        <Logo href="/dashboard" />
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-background lg:flex">
+      <div className="flex h-[66px] items-center px-5">
+        <Logo href="/dashboard" subtitle="Market analyst" />
       </div>
       <SidebarNav />
-      <UpgradeCard />
+      <TestingCard />
     </aside>
   );
 }

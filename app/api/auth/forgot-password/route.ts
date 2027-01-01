@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import connectDB from '@/lib/db/connect';
+import { DAY, hit, ipOf } from '@/lib/auth/rate-limit';
 import User from '@/lib/db/models/User';
 import { generateOTP, hashOTP } from '@/lib/auth/otp';
 import { resend, EMAIL_FROM } from '@/lib/email/resend';
@@ -25,8 +26,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const { email } = validation.data;
+    const email = validation.data.email.toLowerCase();
     await connectDB();
+    if (!(await hit(`forgot:${email}`, 5, DAY)) || !(await hit(`forgot-ip:${ipOf(req)}`, 20, DAY)))
+      return NextResponse.json({ success: false, message: 'Too many reset codes today. Please try again tomorrow.' }, { status: 429 });
 
     const user = await User.findOne({ email: email.toLowerCase() })
       .select('+passwordResetCode +passwordResetExpiry +lastPasswordResetSentAt');
@@ -73,13 +76,12 @@ export async function POST(req: Request) {
 
     await user.save();
 
-    console.log(`📧 Password reset OTP for ${email}: ${otp}`);
 
     // Send email
     const { error: emailError } = await resend.emails.send({
       from: EMAIL_FROM,
       to: email,
-      subject: 'Reset your TradeSage AI password',
+      subject: 'Reset your MyTrade AI password',
       html: generatePasswordResetEmailHTML({
         name: user.name,
         otp,

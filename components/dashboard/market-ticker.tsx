@@ -1,14 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useDesk } from '@/lib/context/desk-context';
+import type { LiveTick } from '@/lib/context/desk-context';
 import { cn } from '@/lib/utils';
-
-interface MarketTick {
-  symbol: string;
-  price: number;
-  change: number;
-  changePercent: number;
-}
 
 function formatPrice(p: number) {
   if (p >= 1000) return p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -17,10 +11,10 @@ function formatPrice(p: number) {
   return p.toFixed(5);
 }
 
-function TickItem({ t }: { t: MarketTick }) {
+function TickItem({ t }: { t: LiveTick }) {
   const up = t.changePercent >= 0;
   return (
-    <div className="flex shrink-0 items-center gap-3 border-r border-slate-100 px-5 py-3 dark:border-slate-800/70">
+    <div className="flex shrink-0 items-center gap-3 border-r border-slate-100 px-5 py-3 dark:border-border">
       <span className="text-xs font-semibold text-slate-900 dark:text-white">{t.symbol}</span>
       <span className="font-mono text-[13px] text-slate-700 dark:text-slate-300">{formatPrice(t.price)}</span>
       <span
@@ -37,35 +31,13 @@ function TickItem({ t }: { t: MarketTick }) {
 }
 
 export function MarketTicker() {
-  const [ticks, setTicks] = useState<MarketTick[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { ticks, ticksLoaded } = useDesk();
 
-  useEffect(() => {
-    let alive = true;
-    const load = async () => {
-      try {
-        const res = await fetch('/api/market/ticker');
-        const data = await res.json();
-        if (alive && data.success) setTicks(data.data);
-      } catch {
-        /* keep last ticks */
-      } finally {
-        if (alive) setIsLoading(false);
-      }
-    };
-    load();
-    const id = setInterval(load, 30_000);
-    return () => {
-      alive = false;
-      clearInterval(id);
-    };
-  }, []);
-
-  if (isLoading) {
+  if (!ticksLoaded) {
     return (
       <div className="panel flex h-[46px] items-center gap-6 overflow-hidden px-5">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-3 w-28 shrink-0 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
+          <div key={i} className="skeleton h-3 w-28 shrink-0" />
         ))}
       </div>
     );

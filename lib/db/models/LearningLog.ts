@@ -1,6 +1,10 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
 
+/** Lessons from the first engine's trades stay in the database, but are no longer shown or used. */
+export const LEARNING_ENGINE = 2;
+
 export interface ILearningLog extends Document {
+  engine?: number;
   userId: mongoose.Types.ObjectId;
   
   // Period info
@@ -50,6 +54,7 @@ const LearningLogSchema = new Schema<ILearningLog>(
       index: true,
     },
     
+    engine: Number,
     periodStart: { type: Date, required: true },
     periodEnd: { type: Date, required: true },
     promptVersion: { type: Number, default: 1 },

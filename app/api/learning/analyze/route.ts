@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/auth';
+import { DAY, hit } from '@/lib/auth/rate-limit';
 import { analyzeLearning } from '@/lib/ai/learning-analyzer';
 
 export async function POST() {
@@ -12,6 +13,8 @@ export async function POST() {
       );
     }
     
+    if (!(await hit(`learn:${session.user.id}`, 5, DAY)))
+      return NextResponse.json({ success: false, message: 'You can run this five times a day. Please try again tomorrow.' }, { status: 429 });
     const result = await analyzeLearning(session.user.id);
     
     return NextResponse.json(result);

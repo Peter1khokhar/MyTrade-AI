@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import connectDB from '@/lib/db/connect';
+import { DAY, hit, ipOf } from '@/lib/auth/rate-limit';
 import User from '@/lib/db/models/User';
 import { generateOTP, hashOTP } from '@/lib/auth/otp';
 import { resend, EMAIL_FROM, EMAIL_FAILED_USER_MESSAGE } from '@/lib/email/resend';
@@ -32,6 +33,8 @@ export async function POST(req: Request) {
     const { name, email, password } = validation.data;
 
     await connectDB();
+    if (!(await hit(`register:${email.toLowerCase()}`, 5, DAY)) || !(await hit(`register-ip:${ipOf(req)}`, 20, DAY)))
+      return NextResponse.json({ success: false, message: 'Too many sign-ups today. Please try again tomorrow.' }, { status: 429 });
 
     const existingUser = await User.findOne({ email: email.toLowerCase() });
 
@@ -90,7 +93,7 @@ export async function POST(req: Request) {
     const { error: emailError } = await resend.emails.send({
       from: EMAIL_FROM,
       to: email,
-      subject: 'Verify your TradeSage AI account',
+      subject: 'Verify your MyTrade AI account',
       html: generateOTPEmailHTML({
         name: user.name,
         otp,

@@ -26,17 +26,17 @@ export function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-   <aside className="hidden lg:flex lg:flex-col w-64 h-screen bg-white dark:bg-[#0F0F12] fixed left-0 top-0 transition-colors">
+   <aside className="hidden lg:flex lg:flex-col w-64 h-screen bg-white dark:bg-[var(--background)] fixed left-0 top-0 transition-colors">
       {/* Logo */}
       <div className="h-16 flex items-center gap-2.5 px-5 ">
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#F59E0B] to-[#EF4444] flex items-center justify-center">
+        <div className="w-8 h-8 rounded-lg bg-[var(--primary)] flex items-center justify-center">
           <span className="text-white text-xs font-bold">A</span>
         </div>
         <div>
           <h1 className="font-semibold text-slate-900 dark:text-white leading-tight text-sm">
             Admin Panel
           </h1>
-          <p className="text-[10px] text-slate-500 dark:text-[#71717A]">
+          <p className="text-[10px] text-slate-500 dark:text-[var(--muted-foreground)]">
             MyTrade AI
           </p>
         </div>
@@ -58,7 +58,7 @@ export function AdminSidebar() {
     'flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm font-light transition-all',
     isActive
       ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400'
-      : 'text-slate-600 dark:text-[#A1A1AA] hover:bg-slate-50 dark:hover:bg-[#1A1A1F] hover:text-slate-900 dark:hover:text-white'
+      : 'text-slate-600 dark:text-[var(--muted-foreground)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] hover:text-slate-900 dark:hover:text-white'
   )}
 >
   <Icon className="w-4 h-4" strokeWidth={1.5} />
@@ -72,7 +72,7 @@ export function AdminSidebar() {
       <div className="p-3 ">
         <Link
           href="/dashboard"
-          className="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-500 dark:text-[#71717A] hover:text-slate-900 dark:hover:text-white rounded-md transition-colors"
+          className="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-500 dark:text-[var(--muted-foreground)] hover:text-slate-900 dark:hover:text-white rounded-md transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to App</span>

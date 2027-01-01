@@ -1,37 +1,36 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import { Toaster } from 'sonner';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import './globals.css';
 
-const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans', display: 'swap' });
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
+// Kept in the project, so no font is downloaded while building.
+const inter = localFont({ src: './fonts/inter.woff2', weight: '100 900', variable: '--font-inter', display: 'swap' });
+const jetbrains = localFont({ src: './fonts/jetbrains-mono.woff2', weight: '100 800', variable: '--font-jetbrains', display: 'swap' });
 
 export const metadata: Metadata = {
   title: {
-    default: 'MyTrade AI — Institutional-grade AI trading signals',
+    default: 'MyTrade AI: analyze smarter, trade with discipline',
     template: '%s · MyTrade AI',
   },
   description:
-    'Multi-timeframe ICT/SMC analysis, AI-scored confluence and automatic trade tracking for Forex, Gold, Crypto and Indices.',
+    'Rule-based market analysis with AI explanations and paper-trade tracking for Forex, Gold, Crypto and Indices. No real orders, no promises.',
   keywords: ['forex', 'trading', 'signals', 'AI', 'ICT', 'SMC', 'gold', 'bitcoin'],
   authors: [{ name: 'MyTrade AI' }],
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f7f9' },
-    { media: '(prefers-color-scheme: dark)', color: '#090b0e' },
-  ],
+  themeColor: '#151a22',
+  colorScheme: 'dark',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${inter.variable} ${jetbrains.variable}`}>
       <body className="font-sans antialiased">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+        <ThemeProvider attribute="data-theme" themes={['midnight', 'soft']} defaultTheme="midnight" storageKey="mytrade-theme" enableSystem={false} enableColorScheme={false} disableTransitionOnChange>
           {children}
-          <Toaster position="top-right" theme="system" closeButton toastOptions={{ className: 'font-sans' }} />
+          <Toaster position="top-right" theme="dark" closeButton toastOptions={{ className: 'font-sans', style: { background: 'var(--popover)', color: 'var(--popover-foreground)', borderColor: 'var(--border)' } }} />
         </ThemeProvider>
       </body>
     </html>

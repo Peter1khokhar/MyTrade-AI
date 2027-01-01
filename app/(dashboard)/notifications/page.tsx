@@ -182,7 +182,7 @@ export default function NotificationsPage() {
                   className={cn(
                     'p-4 rounded-xl border cursor-pointer transition-all',
                     notification.isRead
-                      ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                      ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-border'
                       : 'bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900 hover:shadow-md'
                   )}
                 >
@@ -229,7 +229,7 @@ export default function NotificationsPage() {
                       {notification.signal && notification.signal !== 'HOLD' && (
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3 text-[11px]">
                           <div className="p-2 bg-white/50 dark:bg-slate-800/50 rounded-lg">
-                            <span className="text-slate-500 dark:text-slate-500 block text-[9px] uppercase tracking-wider mb-0.5">
+                            <span className="text-slate-500 dark:text-slate-500 block text-[9px] mb-0.5">
                               Entry
                             </span>
                             <span className="font-mono font-semibold text-slate-900 dark:text-white">
@@ -237,7 +237,7 @@ export default function NotificationsPage() {
                             </span>
                           </div>
                           <div className="p-2 bg-white/50 dark:bg-slate-800/50 rounded-lg">
-                            <span className="text-slate-500 dark:text-slate-500 block text-[9px] uppercase tracking-wider mb-0.5">
+                            <span className="text-slate-500 dark:text-slate-500 block text-[9px] mb-0.5">
                               Stop Loss
                             </span>
                             <span className="font-mono font-semibold text-red-600 dark:text-red-400">
@@ -245,7 +245,7 @@ export default function NotificationsPage() {
                             </span>
                           </div>
                           <div className="p-2 bg-white/50 dark:bg-slate-800/50 rounded-lg">
-                            <span className="text-slate-500 dark:text-slate-500 block text-[9px] uppercase tracking-wider mb-0.5">
+                            <span className="text-slate-500 dark:text-slate-500 block text-[9px] mb-0.5">
                               Take Profit
                             </span>
                             <span className="font-mono font-semibold text-green-600 dark:text-green-400">
@@ -253,7 +253,7 @@ export default function NotificationsPage() {
                             </span>
                           </div>
                           <div className="p-2 bg-white/50 dark:bg-slate-800/50 rounded-lg">
-                            <span className="text-slate-500 dark:text-slate-500 block text-[9px] uppercase tracking-wider mb-0.5">
+                            <span className="text-slate-500 dark:text-slate-500 block text-[9px] mb-0.5">
                               Confidence
                             </span>
                             <span className="font-semibold text-blue-600 dark:text-blue-400">

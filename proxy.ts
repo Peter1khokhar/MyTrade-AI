@@ -9,7 +9,7 @@ export default auth((req) => {
   const isLoggedIn = !!req.auth;
   const { pathname } = req.nextUrl;
 
-  const protectedRoutes = ['/dashboard', '/signals', '/analysis', '/watchlist', '/history', '/settings', '/profile', '/pricing'];
+  const protectedRoutes = ['/dashboard', '/signals', '/analysis', '/watchlist', '/history', '/settings', '/profile', '/pricing', '/assistant', '/performance', '/risk', '/markets', '/learning', '/notifications'];
   const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route));
 
   const authRoutes = ['/login', '/register'];

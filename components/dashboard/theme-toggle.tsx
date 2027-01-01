@@ -2,9 +2,10 @@
 
 import { useTheme } from 'next-themes';
 import { useSyncExternalStore } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { MoonStar, CloudMoon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+/** Switches between the two dark themes, Midnight Slate and Soft Slate. */
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
   // false during SSR, true on the client — avoids a hydration mismatch on the icon
@@ -13,20 +14,18 @@ export function ThemeToggle({ className }: { className?: string }) {
     () => true,
     () => false
   );
-
-  const isDark = mounted ? resolvedTheme === 'dark' : true;
+  const soft = mounted && resolvedTheme === 'soft';
+  const label = soft ? 'Soft Slate theme is on. Switch to Midnight Slate' : 'Midnight Slate theme is on. Switch to Soft Slate';
 
   return (
     <button
       type="button"
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className={cn(
-        'inline-flex size-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white',
-        className
-      )}
+      onClick={() => setTheme(soft ? 'midnight' : 'soft')}
+      aria-label={label}
+      title={label}
+      className={cn('inline-flex size-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-accent hover:text-foreground', className)}
     >
-      {isDark ? <Sun className="size-[18px]" strokeWidth={1.9} /> : <Moon className="size-[18px]" strokeWidth={1.9} />}
+      {soft ? <CloudMoon className="size-[18px]" strokeWidth={1.9} /> : <MoonStar className="size-[18px]" strokeWidth={1.9} />}
     </button>
   );
 }

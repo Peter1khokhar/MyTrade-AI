@@ -159,7 +159,7 @@ export default function SettingsPage() {
       free: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
       pro: 'bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400',
       premium:
-        'bg-gradient-to-r from-amber-100 to-orange-100 dark:from-amber-950/50 dark:to-orange-950/50 text-amber-800 dark:text-amber-300',
+        'bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300',
     };
     return colors[plan as keyof typeof colors] || colors.free;
   };
@@ -217,7 +217,7 @@ export default function SettingsPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.4 }}
       >
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg text-slate-900 dark:text-white">
               <UserIcon className="w-5 h-5" />
@@ -288,7 +288,7 @@ export default function SettingsPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2, duration: 0.4 }}
       >
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900">
           <CardHeader>
             <CardTitle className="text-lg text-slate-900 dark:text-white">
               ✏️ Update Profile
@@ -314,7 +314,7 @@ export default function SettingsPage() {
               <Button
                 onClick={handleUpdateProfile}
                 disabled={isSaving || name === user?.name}
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground"
               >
                 {isSaving ? (
                   <>
@@ -336,7 +336,7 @@ export default function SettingsPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3, duration: 0.4 }}
       >
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg text-slate-900 dark:text-white">
               <Lock className="w-5 h-5" />
@@ -407,7 +407,7 @@ export default function SettingsPage() {
                   !newPassword ||
                   !confirmPassword
                 }
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground"
               >
                 {isSaving ? (
                   <>
@@ -429,7 +429,7 @@ export default function SettingsPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4, duration: 0.4 }}
       >
-        <Card className="border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
+        <Card className="border-slate-200 dark:border-border bg-slate-50 dark:bg-slate-900">
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
               <Shield className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />

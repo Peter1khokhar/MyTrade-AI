@@ -32,7 +32,7 @@ export function generateOTPEmailHTML({
                 💱
               </div>
               <h1 style="color: #ffffff; font-size: 24px; font-weight: 700; margin: 0;">
-                TradeSage AI
+                MyTrade AI
               </h1>
               <p style="color: rgba(255,255,255,0.9); font-size: 14px; margin: 8px 0 0 0;">
                 AI-Powered Forex Trading Signals
@@ -47,7 +47,7 @@ export function generateOTPEmailHTML({
                 Hi ${name}! 👋
               </h2>
               <p style="color: #64748b; font-size: 15px; line-height: 1.6; margin: 0 0 24px 0;">
-                Welcome to TradeSage AI! Please use the verification code below to confirm your email address.
+                Welcome to MyTrade AI! Please use the verification code below to confirm your email address.
               </p>
               
               <!-- OTP Code Box -->
@@ -79,7 +79,7 @@ export function generateOTPEmailHTML({
               
               <!-- Info -->
               <p style="color: #64748b; font-size: 14px; line-height: 1.6; margin: 24px 0 0 0;">
-                If you didn't create a TradeSage AI account, you can safely ignore this email.
+                If you didn't create a MyTrade AI account, you can safely ignore this email.
               </p>
             </td>
           </tr>
@@ -88,7 +88,7 @@ export function generateOTPEmailHTML({
           <tr>
             <td style="background-color: #f8fafc; padding: 24px 30px; text-align: center; border-top: 1px solid #e2e8f0;">
               <p style="color: #94a3b8; font-size: 12px; margin: 0;">
-                © 2026 TradeSage AI • Not financial advice
+                © ${new Date().getFullYear()} MyTrade AI • Not financial advice
               </p>
               <p style="color: #94a3b8; font-size: 12px; margin: 8px 0 0 0;">
                 This is an automated message, please do not reply.

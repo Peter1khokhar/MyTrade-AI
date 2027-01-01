@@ -125,7 +125,7 @@ export default function LearningPage() {
           <Button
             onClick={handleAnalyze}
             disabled={isAnalyzing}
-            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             {isAnalyzing ? (
               <>
@@ -163,12 +163,12 @@ export default function LearningPage() {
       {/* Empty State */}
       {!isLoading && logs.length === 0 && (
         <motion.div variants={fadeInUp} initial="hidden" animate="visible">
-          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900">
             <CardContent className="p-12 text-center">
               <motion.div
                 animate={{ y: [0, -10, 0] }}
                 transition={{ duration: 2, repeat: Infinity }}
-                className="w-16 h-16 bg-gradient-to-br from-purple-100 to-blue-100 dark:from-purple-950 dark:to-blue-950 rounded-2xl flex items-center justify-center mx-auto mb-4"
+                className="w-16 h-16 bg-purple-100 dark:bg-purple-950 rounded-2xl flex items-center justify-center mx-auto mb-4"
               >
                 <Brain className="w-8 h-8 text-purple-600 dark:text-purple-400" />
               </motion.div>
@@ -197,7 +197,7 @@ export default function LearningPage() {
             className="grid grid-cols-2 lg:grid-cols-4 gap-4"
           >
             <motion.div variants={staggerItem} whileHover={{ y: -4 }}>
-              <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
+              <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between">
                     <div>
@@ -217,7 +217,7 @@ export default function LearningPage() {
             </motion.div>
 
             <motion.div variants={staggerItem} whileHover={{ y: -4 }}>
-              <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
+              <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between">
                     <div>
@@ -237,7 +237,7 @@ export default function LearningPage() {
             </motion.div>
 
             <motion.div variants={staggerItem} whileHover={{ y: -4 }}>
-              <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
+              <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between">
                     <div>
@@ -269,7 +269,7 @@ export default function LearningPage() {
             </motion.div>
 
             <motion.div variants={staggerItem} whileHover={{ y: -4 }}>
-              <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
+              <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 hover:shadow-lg transition-all cursor-pointer">
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between">
                     <div>
@@ -296,7 +296,7 @@ export default function LearningPage() {
             transition={{ delay: 0.2, duration: 0.4 }}
             className="grid grid-cols-1 lg:grid-cols-2 gap-4"
           >
-            <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 border-l-4 border-l-green-500">
+            <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 border-l-4 border-l-green-500">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm text-green-700 dark:text-green-400 flex items-center gap-2">
                   🏆 Best Performing
@@ -324,7 +324,7 @@ export default function LearningPage() {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 border-l-4 border-l-red-500">
+            <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 border-l-4 border-l-red-500">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm text-red-700 dark:text-red-400 flex items-center gap-2">
                   ❌ Worst Performing
@@ -359,7 +359,7 @@ export default function LearningPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.4 }}
           >
-            <Card className="border-slate-200 dark:border-slate-800 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950/30 dark:to-blue-950/30">
+            <Card className="border-slate-200 dark:border-border bg-purple-50 dark:bg-purple-950/30">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-purple-900 dark:text-purple-300">
                   <Brain className="w-5 h-5" />
@@ -393,7 +393,7 @@ export default function LearningPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.4 }}
           >
-            <Card className="border-slate-200 dark:border-slate-800 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30">
+            <Card className="border-slate-200 dark:border-border bg-amber-50 dark:bg-amber-950/30">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-amber-900 dark:text-amber-300">
                   <Lightbulb className="w-5 h-5" />
@@ -428,7 +428,7 @@ export default function LearningPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.4 }}
             >
-              <Card className="border-slate-200 dark:border-slate-800 bg-gradient-to-br from-green-50 to-teal-50 dark:from-green-950/30 dark:to-teal-950/30 border-l-4 border-l-green-500">
+              <Card className="border-slate-200 dark:border-border bg-green-50 dark:bg-green-950/30 border-l-4 border-l-green-500">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-green-900 dark:text-green-300">
                     🎯 Current Focus
@@ -449,7 +449,7 @@ export default function LearningPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.4 }}
           >
-            <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
                   <BookOpen className="w-5 h-5" />
@@ -476,7 +476,7 @@ export default function LearningPage() {
                           className={cn(
                             'w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs',
                             i === 0
-                              ? 'bg-blue-600 text-white'
+                              ? 'bg-primary text-primary-foreground'
                               : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
                           )}
                         >

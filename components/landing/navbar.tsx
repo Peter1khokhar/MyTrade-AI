@@ -8,10 +8,9 @@ import { Logo } from '@/components/brand/logo';
 import { cn } from '@/lib/utils';
 
 const navLinks = [
-  { label: 'Product', href: '#product' },
-  { label: 'How it works', href: '#how' },
-  { label: 'Markets', href: '#instruments' },
-  { label: 'Pricing', href: '#pricing' },
+  { label: 'Product', href: '/#product' },
+  { label: 'How it works', href: '/#how' },
+  { label: 'Markets', href: '/#instruments' },
 ];
 
 export function LandingNavbar() {
@@ -28,7 +27,7 @@ export function LandingNavbar() {
     <header
       className={cn(
         'fixed inset-x-0 top-0 z-50 transition-colors duration-300',
-        scrolled ? 'border-b border-slate-200 bg-[color-mix(in_oklab,var(--background)_80%,transparent)] backdrop-blur-xl dark:border-slate-800' : 'border-b border-transparent'
+        scrolled ? 'border-b border-border bg-background' : 'border-b border-transparent'
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
@@ -47,7 +46,7 @@ export function LandingNavbar() {
           </Link>
           <Link
             href="/register"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Start free <ArrowRight className="size-3.5" />
           </Link>

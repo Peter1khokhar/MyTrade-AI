@@ -118,7 +118,7 @@ export default function AdminUserDetailPage() {
     return (
       <div className="text-center py-20">
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" strokeWidth={1.5} />
-        <p className="text-sm font-light text-slate-500 dark:text-[#A1A1AA]">
+        <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)]">
           User not found
         </p>
       </div>
@@ -141,7 +141,7 @@ export default function AdminUserDetailPage() {
       {/* Back Button */}
       <button
         onClick={() => router.push('/admin/users')}
-        className="flex items-center gap-1.5 text-xs font-light text-slate-500 dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white transition-colors"
+        className="flex items-center gap-1.5 text-xs font-light text-slate-500 dark:text-[var(--muted-foreground)] hover:text-slate-900 dark:hover:text-white transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
         Back to Users
@@ -159,10 +159,10 @@ export default function AdminUserDetailPage() {
             className={cn(
               'w-16 h-16',
               isSpecial
-                ? 'bg-gradient-to-br from-amber-500 to-red-500'
+                ? 'bg-amber-500'
                 : isPro
-                ? 'bg-gradient-to-br from-blue-600 to-purple-600'
-                : 'bg-slate-200 dark:bg-[#27272A]'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-slate-200 dark:bg-[var(--border)]'
             )}
           >
             {user.image ? (
@@ -203,7 +203,7 @@ export default function AdminUserDetailPage() {
               )}
             </div>
 
-            <div className="flex items-center gap-4 text-xs font-light text-slate-500 dark:text-[#A1A1AA] flex-wrap">
+            <div className="flex items-center gap-4 text-xs font-light text-slate-500 dark:text-[var(--muted-foreground)] flex-wrap">
               <div className="flex items-center gap-1.5">
                 <Mail className="w-3 h-3" strokeWidth={1.5} />
                 <span>{user.email}</span>
@@ -245,7 +245,7 @@ export default function AdminUserDetailPage() {
               onClick={() => handleAction('remove-special')}
               disabled={isActionLoading}
               variant="outline"
-              className="h-9 px-4 text-xs font-light bg-slate-50 dark:bg-[#1F1F26] border-0 text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-[#27272A] rounded-lg"
+              className="h-9 px-4 text-xs font-light bg-slate-50 dark:bg-[var(--border)] border-0 text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-[var(--border)] rounded-lg"
             >
               Remove Special
             </Button>
@@ -259,7 +259,7 @@ export default function AdminUserDetailPage() {
               })
             }
             disabled={isActionLoading}
-            className="h-9 px-4 text-xs font-light bg-blue-600 hover:bg-blue-700 text-white rounded-lg"
+            className="h-9 px-4 text-xs font-light bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg"
           >
             <Crown className="w-3.5 h-3.5 mr-1.5" strokeWidth={1.5} />
             Upgrade 30d
@@ -322,7 +322,7 @@ export default function AdminUserDetailPage() {
                 <div className={cn('w-7 h-7 rounded-md flex items-center justify-center', item.bg)}>
                   <Icon className={cn('w-3.5 h-3.5', item.color)} strokeWidth={1.5} />
                 </div>
-                <p className="text-[10px] font-light text-slate-500 dark:text-[#71717A] uppercase tracking-wider">
+                <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)]">
                   {item.label}
                 </p>
               </div>
@@ -353,7 +353,7 @@ export default function AdminUserDetailPage() {
             {payments.map((payment) => (
               <div
                 key={payment._id}
-                className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-[#1F1F26]"
+                className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-[var(--border)]"
               >
                 <div className="flex items-center gap-3">
                   <div
@@ -378,7 +378,7 @@ export default function AdminUserDetailPage() {
                     <p className="text-sm font-normal text-slate-900 dark:text-white">
                       ₹{payment.amount} • {payment.planType}
                     </p>
-                    <p className="text-[10px] font-light text-slate-500 dark:text-[#71717A]">
+                    <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)]">
                       {new Date(payment.createdAt).toLocaleString('en-IN')}
                     </p>
                   </div>
@@ -397,7 +397,7 @@ export default function AdminUserDetailPage() {
             ))}
           </div>
         ) : (
-          <p className="text-center text-xs font-light text-slate-400 dark:text-[#71717A] py-8">
+          <p className="text-center text-xs font-light text-slate-400 dark:text-[var(--muted-foreground)] py-8">
             No payments yet
           </p>
         )}
@@ -422,13 +422,13 @@ export default function AdminUserDetailPage() {
             {subscriptions.map((sub) => (
               <div
                 key={sub._id}
-                className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-[#1F1F26]"
+                className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-[var(--border)]"
               >
                 <div>
                   <p className="text-sm font-normal text-slate-900 dark:text-white capitalize">
                     {sub.plan} Plan
                   </p>
-                  <p className="text-[10px] font-light text-slate-500 dark:text-[#71717A]">
+                  <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)]">
                     {new Date(sub.startDate).toLocaleDateString('en-IN')} →{' '}
                     {new Date(sub.endDate).toLocaleDateString('en-IN')}
                   </p>
@@ -444,7 +444,7 @@ export default function AdminUserDetailPage() {
                   >
                     {sub.status}
                   </Badge>
-                  <p className="text-[10px] font-light text-slate-500 dark:text-[#71717A] mt-1">
+                  <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-1">
                     ₹{sub.amount} • {sub.source}
                   </p>
                 </div>
@@ -452,7 +452,7 @@ export default function AdminUserDetailPage() {
             ))}
           </div>
         ) : (
-          <p className="text-center text-xs font-light text-slate-400 dark:text-[#71717A] py-8">
+          <p className="text-center text-xs font-light text-slate-400 dark:text-[var(--muted-foreground)] py-8">
             No subscriptions yet
           </p>
         )}

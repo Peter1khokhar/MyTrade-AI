@@ -1,13 +1,12 @@
 import { NextResponse } from 'next/server';
+import { auth } from '@/lib/auth/auth';
 import { getMultipleTicks, SUPPORTED_PAIRS } from '@/lib/market/biquote';
 
 export async function GET() {
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Please sign in' }, { status: 401 });
   try {
-    console.log('📊 Fetching market ticker...');
-    
     const ticks = await getMultipleTicks(SUPPORTED_PAIRS);
-    
-    console.log(`✅ Fetched ${ticks.length} pairs`);
     
     return NextResponse.json({
       success: true,
@@ -22,7 +21,6 @@ export async function GET() {
       {
         success: false,
         message: 'Market data fetch failed',
-        error: error instanceof Error ? error.message : 'Unknown error',
       },
       { status: 500 }
     );

@@ -4,6 +4,14 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ArrowDownRight, Activity, Target, Layers, Gauge, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { AnalystPanel } from '@/components/desk/analyst-panel';
+import { MarketWatch } from '@/components/desk/market-watch';
+import { PriceChart } from '@/components/desk/price-chart';
+import { SignalCards } from '@/components/desk/signal-cards';
+import { useDeskItem } from '@/components/desk/use-desk-item';
+import { useDesk } from '@/lib/context/desk-context';
+import { OverviewCards } from '@/components/desk/overview-cards';
+import { StrategyPanel } from '@/components/desk/strategy-panel';
 import { MarketTicker } from './market-ticker';
 import { useKillzone, sessionLabel } from './session-status';
 
@@ -12,6 +20,7 @@ interface Trade {
   _id: string; pair: string; direction: 'BUY' | 'SELL'; timeframe: string; entryPrice: number;
   status: string; exitReason?: string; pipsResult?: number; confidence?: number; createdAt: string;
 }
+interface Advice { action: 'HOLD' | 'PROTECT' | 'EXIT'; text: string; nowR: number }
 interface Signal {
   _id: string; pair: string; timeframe: string; signal: 'BUY' | 'SELL' | 'HOLD'; confidence: number;
   qualityScore?: number; entryPrice: number; createdAt: string;
@@ -61,7 +70,7 @@ function DirectionPill({ dir }: { dir: string }) {
       )}
     >
       {!hold && (long ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />)}
-      {hold ? 'NO TRADE' : long ? 'LONG' : 'SHORT'}
+      {hold ? 'NO TRADE' : long ? 'BUY' : 'SELL'}
     </span>
   );
 }
@@ -83,14 +92,44 @@ function OutcomeBadge({ t }: { t: Trade }) {
   );
 }
 
+const ADVICE_LABEL = { HOLD: 'Hold', PROTECT: 'Hold, stop at entry', EXIT: 'Exit' };
+
+function AdviceLine({ advice, loading }: { advice: Advice | null; loading: boolean }) {
+  return (
+    <p className="mt-2 w-full text-xs leading-relaxed text-slate-500">
+      {advice ? (
+        <>
+          <span
+            className={cn(
+              'font-semibold',
+              advice.action === 'EXIT' ? 'text-red-600 dark:text-red-400' : advice.action === 'PROTECT' ? 'text-green-600 dark:text-green-400' : 'text-blue-600 dark:text-blue-400'
+            )}
+          >
+            {ADVICE_LABEL[advice.action]}
+          </span>{' '}
+          <span className="font-mono">
+            ({advice.nowR >= 0 ? '+' : ''}
+            {advice.nowR.toFixed(2)}R now)
+          </span>{' '}
+          {advice.text}
+        </>
+      ) : loading ? (
+        'Checking what to do now…'
+      ) : (
+        'No advice right now: the live price or candles are unavailable.'
+      )}
+    </p>
+  );
+}
+
 function SkeletonRows({ n = 4 }: { n?: number }) {
   return (
-    <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
+    <div className="divide-y divide-slate-100 dark:divide-border">
       {Array.from({ length: n }).map((_, i) => (
         <div key={i} className="flex items-center gap-4 px-5 py-3.5">
-          <div className="h-3.5 w-20 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
-          <div className="h-3.5 w-12 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
-          <div className="ml-auto h-3.5 w-16 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
+          <div className="skeleton h-3.5 w-20" />
+          <div className="skeleton h-3.5 w-12" />
+          <div className="skeleton ml-auto h-3.5 w-16" />
         </div>
       ))}
     </div>
@@ -101,7 +140,13 @@ export function DashboardOverview({ firstName }: { firstName: string }) {
   const [stats, setStats] = useState<TradeStats | null>(null);
   const [trades, setTrades] = useState<Trade[] | null>(null);
   const [signals, setSignals] = useState<Signal[] | null>(null);
+  /** Advice for each open trade; null while loading */
+  const [open, setOpen] = useState<{ trade: Trade; advice: Advice | null }[] | null>(null);
   const { info } = useKillzone();
+  const { items, ticks } = useDesk();
+  const [picked, setPicked] = useState<string | null>(null);
+  const pair = picked ?? items?.[0]?.pair ?? 'EURUSD';
+  const item = useDeskItem(pair);
 
   useEffect(() => {
     fetch('/api/trades?limit=6')
@@ -109,12 +154,21 @@ export function DashboardOverview({ firstName }: { firstName: string }) {
       .then((d) => {
         if (d.success) { setStats(d.stats); setTrades(d.trades); } else setTrades([]);
       })
-      .catch(() => setTrades([]));
+      .catch(() => setTrades([]))
+      // After the list, because loading it first settles trades that already hit a stop or target.
+      .then(() => fetch('/api/trades/advice'))
+      .then((r) => r.json())
+      .then((d) => setOpen(d.success ? d.items : []))
+      .catch(() => setOpen([]));
     fetch('/api/signals?limit=6')
       .then((r) => r.json())
       .then((d) => setSignals(d.success ? d.signals : []))
       .catch(() => setSignals([]));
   }, []);
+
+  const adviceFor = new Map((open ?? []).map((o) => [o.trade._id, o.advice]));
+  // Open trades older than the latest six still need an answer, so they go on top.
+  const rows = trades && [...(open ?? []).map((o) => o.trade).filter((o) => !trades.some((t) => t._id === o._id)), ...trades];
 
   const decided = stats ? stats.wins + stats.losses : 0;
   const winRate = stats && decided > 0 ? Math.round((stats.wins / decided) * 100) : null;
@@ -131,13 +185,39 @@ export function DashboardOverview({ firstName }: { firstName: string }) {
         </div>
         <Link
           href="/signals"
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white shadow-sm shadow-blue-600/20 transition-colors hover:bg-blue-700"
+          className="btn-primary h-11 px-4"
         >
           <Zap className="size-4" /> Generate signal
         </Link>
       </div>
 
       <MarketTicker />
+
+      <OverviewCards />
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <MarketWatch selected={pair} onSelect={setPicked} />
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-[17px] font-semibold">{pair}</h2>
+              <Link href={`/markets?pair=${pair}`} className="inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary">
+                Full chart <ArrowRight className="size-4" />
+              </Link>
+            </div>
+            <div className="flex h-[360px] [&>section]:w-full">
+              <PriceChart compact pair={pair} price={ticks.find((t) => t.symbol === pair)?.price ?? item?.price ?? null} levels={item?.desk?.levels ?? null} />
+            </div>
+          </div>
+        </div>
+        <div>
+          <AnalystPanel key={pair} item={item} />
+        </div>
+      </div>
+
+      <SignalCards brief />
+
+      <StrategyPanel />
 
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
@@ -168,7 +248,7 @@ export function DashboardOverview({ firstName }: { firstName: string }) {
       <div className="grid gap-4 xl:grid-cols-5">
         {/* Recent signals */}
         <section className="panel overflow-hidden xl:col-span-3">
-          <header className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800/70">
+          <header className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-border">
             <div>
               <h2 className="text-sm font-semibold">Recent signals</h2>
               <p className="text-xs text-slate-500">Latest AI setups you generated</p>
@@ -182,14 +262,14 @@ export function DashboardOverview({ firstName }: { firstName: string }) {
           ) : signals.length === 0 ? (
             <EmptyState
               title="No signals yet"
-              body="Pick an instrument and timeframe — the AI will run a multi-timeframe ICT/SMC read and score the setup."
+              body="Pick a market and timeframe. You get the direction, the plan and the reasons."
               cta={{ href: '/signals', label: 'Generate your first signal' }}
             />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr className="text-left text-[11px] text-slate-500">
                     <th className="px-5 py-2.5 font-medium">Instrument</th>
                     <th className="px-3 py-2.5 font-medium">Side</th>
                     <th className="px-3 py-2.5 text-right font-medium">Entry</th>
@@ -198,7 +278,7 @@ export function DashboardOverview({ firstName }: { firstName: string }) {
                     <th className="px-5 py-2.5 text-right font-medium">Time</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                <tbody className="divide-y divide-slate-100 dark:divide-border">
                   {signals.map((s) => (
                     <tr key={s._id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/30">
                       <td className="px-5 py-3">
@@ -220,7 +300,7 @@ export function DashboardOverview({ firstName }: { firstName: string }) {
 
         {/* Trades */}
         <section className="panel overflow-hidden xl:col-span-2">
-          <header className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800/70">
+          <header className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-border">
             <div>
               <h2 className="text-sm font-semibold">Tracked trades</h2>
               <p className="text-xs text-slate-500">Outcomes feed the AI learning loop</p>
@@ -229,14 +309,14 @@ export function DashboardOverview({ firstName }: { firstName: string }) {
               Journal <ArrowRight className="size-3.5" />
             </Link>
           </header>
-          {trades === null ? (
+          {rows === null ? (
             <SkeletonRows />
-          ) : trades.length === 0 ? (
-            <EmptyState title="Nothing tracked yet" body="Every BUY/SELL signal is tracked automatically until TP, SL or timeout." />
+          ) : rows.length === 0 ? (
+            <EmptyState title="Nothing tracked yet" body="BUY and SELL signals are tracked on paper until a target, the stop or the time limit, as long as your risk rules allow it." />
           ) : (
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800/70">
-              {trades.map((t) => (
-                <li key={t._id} className="flex items-center gap-3 px-5 py-3">
+            <ul className="divide-y divide-slate-100 dark:divide-border">
+              {rows.map((t) => (
+                <li key={t._id} className="flex flex-wrap items-center gap-x-3 px-5 py-3">
                   <DirectionPill dir={t.direction} />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{t.pair}</p>
@@ -246,6 +326,7 @@ export function DashboardOverview({ firstName }: { firstName: string }) {
                     <OutcomeBadge t={t} />
                     <p className="text-[11px] text-slate-500">{timeAgo(t.createdAt)}</p>
                   </div>
+                  {t.status === 'ACTIVE' && <AdviceLine loading={open === null} advice={adviceFor.get(t._id) ?? null} />}
                 </li>
               ))}
             </ul>

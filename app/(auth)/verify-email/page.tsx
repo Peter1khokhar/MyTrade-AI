@@ -143,7 +143,7 @@ function VerifyEmailContent() {
 
   if (!email) {
     return (
-      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg">
+      <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 shadow-lg">
         <CardContent className="p-8 text-center">
           <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
           <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
@@ -166,13 +166,13 @@ function VerifyEmailContent() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
     >
-      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg overflow-hidden">
+      <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 shadow-lg overflow-hidden">
         <CardHeader className="space-y-1 pb-4">
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}
-            className="flex items-center justify-center w-14 h-14 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mx-auto mb-4 shadow-lg shadow-blue-500/20"
+            className="flex items-center justify-center w-14 h-14 bg-primary text-primary-foreground rounded-2xl mx-auto mb-4"
           >
             <Mail className="w-7 h-7 text-white" />
           </motion.div>

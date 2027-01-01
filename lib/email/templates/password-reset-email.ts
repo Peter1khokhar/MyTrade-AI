@@ -35,7 +35,7 @@ export function generatePasswordResetEmailHTML({
                 Password Reset
               </h1>
               <p style="color: rgba(255,255,255,0.9); font-size: 14px; margin: 8px 0 0 0;">
-                TradeSage AI
+                MyTrade AI
               </p>
             </td>
           </tr>
@@ -98,7 +98,7 @@ export function generatePasswordResetEmailHTML({
           <tr>
             <td style="background-color: #f8fafc; padding: 24px 30px; text-align: center; border-top: 1px solid #e2e8f0;">
               <p style="color: #94a3b8; font-size: 12px; margin: 0;">
-                © 2026 TradeSage AI • Not financial advice
+                © ${new Date().getFullYear()} MyTrade AI • Not financial advice
               </p>
             </td>
           </tr>

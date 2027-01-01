@@ -80,13 +80,13 @@ export default function RegisterPage() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
     >
-      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg">
+      <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 shadow-lg">
         <CardHeader className="space-y-1">
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}
-            className="flex items-center justify-center w-14 h-14 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mx-auto mb-4 shadow-lg shadow-blue-500/20"
+            className="flex items-center justify-center w-14 h-14 bg-primary text-primary-foreground rounded-2xl mx-auto mb-4"
           >
             <UserPlus className="w-7 h-7 text-white" />
           </motion.div>
@@ -210,7 +210,7 @@ export default function RegisterPage() {
             >
               <Button
                 type="submit"
-                className="w-full h-11 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-lg shadow-blue-500/20"
+                className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
                 disabled={isLoading}
               >
                 {isLoading ? (

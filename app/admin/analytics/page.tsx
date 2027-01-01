@@ -40,7 +40,7 @@ export default function AdminAnalyticsPage() {
   if (!analytics) {
     return (
       <div className="text-center py-20">
-        <p className="text-sm font-light text-slate-500 dark:text-[#A1A1AA]">
+        <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)]">
           Failed to load analytics
         </p>
       </div>
@@ -60,7 +60,7 @@ export default function AdminAnalyticsPage() {
           <BarChart3 className="w-5 h-5 text-amber-500" strokeWidth={1.5} />
           Analytics
         </h1>
-        <p className="text-sm font-light text-slate-500 dark:text-[#71717A] mt-1">
+        <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-1">
           Insights about user behaviour and trading patterns
         </p>
       </motion.div>
@@ -111,7 +111,7 @@ export default function AdminAnalyticsPage() {
                   <Icon className={cn('w-3.5 h-3.5', stat.color)} strokeWidth={1.5} />
                 </div>
               </div>
-              <p className="text-[10px] font-light text-slate-500 dark:text-[#71717A] uppercase tracking-wider">
+              <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)]">
                 {stat.label}
               </p>
               <p className="text-2xl font-light text-slate-900 dark:text-white tracking-tight mt-1">
@@ -133,7 +133,7 @@ export default function AdminAnalyticsPage() {
           <h2 className="text-sm font-normal text-slate-900 dark:text-white tracking-tight">
             Top Traded Pairs
           </h2>
-          <p className="text-[11px] font-light text-slate-500 dark:text-[#71717A] mt-0.5">
+          <p className="text-[11px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-0.5">
             This month
           </p>
         </div>
@@ -158,20 +158,20 @@ export default function AdminAnalyticsPage() {
                       <span className="font-normal text-slate-900 dark:text-white">
                         {pair.pair}
                       </span>
-                      <span className="text-[10px] font-light text-slate-500 dark:text-[#71717A]">
+                      <span className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)]">
                         {pair.uniqueUsers} users
                       </span>
                     </div>
-                    <span className="font-mono text-xs font-light text-slate-700 dark:text-[#A1A1AA]">
+                    <span className="font-mono text-xs font-light text-slate-700 dark:text-[var(--muted-foreground)]">
                       {pair.totalSignals} signals
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-100 dark:bg-[#1F1F26] rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-slate-100 dark:bg-[var(--border)] rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${width}%` }}
                       transition={{ delay: 0.5 + i * 0.05, duration: 0.6 }}
-                      className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500 dark:from-amber-500 dark:to-amber-400"
+                      className="h-full rounded-full bg-amber-400 dark:bg-amber-500"
                     />
                   </div>
                 </motion.div>
@@ -179,7 +179,7 @@ export default function AdminAnalyticsPage() {
             })}
           </div>
         ) : (
-          <p className="text-center text-xs font-light text-slate-400 dark:text-[#71717A] py-8">
+          <p className="text-center text-xs font-light text-slate-400 dark:text-[var(--muted-foreground)] py-8">
             No trading data yet
           </p>
         )}
@@ -196,7 +196,7 @@ export default function AdminAnalyticsPage() {
           <h2 className="text-sm font-normal text-slate-900 dark:text-white tracking-tight">
             Top Performing Pairs
           </h2>
-          <p className="text-[11px] font-light text-slate-500 dark:text-[#71717A] mt-0.5">
+          <p className="text-[11px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-0.5">
             By win rate
           </p>
         </div>
@@ -206,7 +206,7 @@ export default function AdminAnalyticsPage() {
             {analytics.topPerformingPairs.map((pair: any) => (
               <div
                 key={pair.pair}
-                className="p-4 rounded-lg bg-slate-50 dark:bg-[#1F1F26]"
+                className="p-4 rounded-lg bg-slate-50 dark:bg-[var(--border)]"
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-normal text-slate-900 dark:text-white">
@@ -216,19 +216,19 @@ export default function AdminAnalyticsPage() {
                 </div>
                 <div className="space-y-1.5 text-[11px] font-light">
                   <div className="flex justify-between">
-                    <span className="text-slate-500 dark:text-[#71717A]">Win Rate</span>
+                    <span className="text-slate-500 dark:text-[var(--muted-foreground)]">Win Rate</span>
                     <span className="font-medium text-green-600 dark:text-green-400">
                       {pair.winRate}%
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500 dark:text-[#71717A]">Trades</span>
+                    <span className="text-slate-500 dark:text-[var(--muted-foreground)]">Trades</span>
                     <span className="text-slate-900 dark:text-white">
                       {pair.totalTrades}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500 dark:text-[#71717A]">Avg Pips</span>
+                    <span className="text-slate-500 dark:text-[var(--muted-foreground)]">Avg Pips</span>
                     <span
                       className={cn(
                         'font-mono',
@@ -246,7 +246,7 @@ export default function AdminAnalyticsPage() {
             ))}
           </div>
         ) : (
-          <p className="text-center text-xs font-light text-slate-400 dark:text-[#71717A] py-8">
+          <p className="text-center text-xs font-light text-slate-400 dark:text-[var(--muted-foreground)] py-8">
             Not enough closed trades to calculate
           </p>
         )}
@@ -289,11 +289,11 @@ export default function AdminAnalyticsPage() {
                     >
                       {item._id}
                     </span>
-                    <span className="font-light text-slate-500 dark:text-[#A1A1AA]">
+                    <span className="font-light text-slate-500 dark:text-[var(--muted-foreground)]">
                       {item.count} ({percent.toFixed(1)}%)
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-100 dark:bg-[#1F1F26] rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-slate-100 dark:bg-[var(--border)] rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${percent}%` }}
@@ -301,11 +301,11 @@ export default function AdminAnalyticsPage() {
                       className={cn(
                         'h-full rounded-full',
                         item._id === 'BUY' &&
-                          'bg-gradient-to-r from-green-400 to-green-500',
+                          'bg-green-400',
                         item._id === 'SELL' &&
-                          'bg-gradient-to-r from-red-400 to-red-500',
+                          'bg-red-400',
                         item._id === 'HOLD' &&
-                          'bg-gradient-to-r from-amber-400 to-amber-500'
+                          'bg-amber-400'
                       )}
                     />
                   </div>
@@ -343,16 +343,16 @@ export default function AdminAnalyticsPage() {
                     <span className="font-normal text-slate-900 dark:text-white">
                       {item._id}
                     </span>
-                    <span className="font-light text-slate-500 dark:text-[#A1A1AA]">
+                    <span className="font-light text-slate-500 dark:text-[var(--muted-foreground)]">
                       {item.count} ({percent.toFixed(1)}%)
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-100 dark:bg-[#1F1F26] rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-slate-100 dark:bg-[var(--border)] rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${percent}%` }}
                       transition={{ delay: 0.6, duration: 0.6 }}
-                      className="h-full rounded-full bg-gradient-to-r from-purple-400 to-pink-500"
+                      className="h-full rounded-full bg-purple-400"
                     />
                   </div>
                 </div>

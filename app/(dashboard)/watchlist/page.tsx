@@ -139,7 +139,7 @@ export default function WatchlistPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.4 }}
       >
-        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900">
           <CardContent className="p-4 space-y-4">
             <div>
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
@@ -156,7 +156,7 @@ export default function WatchlistPage() {
                 />
                 <Button
                   onClick={() => handleAdd(newPair)}
-                  className="h-11 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                  className="h-11 bg-primary hover:bg-primary/90 text-primary-foreground"
                 >
                   <Plus className="w-4 h-4 mr-1" />
                   Add
@@ -222,12 +222,12 @@ export default function WatchlistPage() {
       {/* Empty State */}
       {!isLoading && watchlist.length === 0 && (
         <motion.div variants={fadeInUp} initial="hidden" animate="visible">
-          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900">
             <CardContent className="p-12 text-center">
               <motion.div
                 animate={{ y: [0, -10, 0] }}
                 transition={{ duration: 2, repeat: Infinity }}
-                className="w-16 h-16 bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-950 dark:to-orange-950 rounded-2xl flex items-center justify-center mx-auto mb-4"
+                className="w-16 h-16 bg-amber-100 dark:bg-amber-950 rounded-2xl flex items-center justify-center mx-auto mb-4"
               >
                 <Star className="w-8 h-8 text-amber-600 dark:text-amber-400" />
               </motion.div>
@@ -262,11 +262,11 @@ export default function WatchlistPage() {
                 transition={{ duration: 0.2 }}
                 layout
               >
-                <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg transition-all group h-full">
+                <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 hover:shadow-lg transition-all group h-full">
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-2">
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-950 dark:to-purple-950 rounded-xl flex items-center justify-center">
+                        <div className="w-10 h-10 bg-blue-100 dark:bg-blue-950 rounded-xl flex items-center justify-center">
                           <span className="text-sm font-bold text-blue-700 dark:text-blue-300">
                             {pair.slice(0, 2)}
                           </span>

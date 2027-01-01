@@ -42,6 +42,8 @@ export interface ITrade extends Document {
   
   // Signal metadata (for reference)
   confidence: number;
+  /** Missing on trades made by the old engine, which learning ignores */
+  setup?: 'CONFIRMED' | 'SUGGESTION';
   strategy: string;
   reason: string;
   
@@ -124,6 +126,7 @@ const TradeSchema = new Schema<ITrade>(
     },
     
     confidence: Number,
+    setup: { type: String, enum: ['CONFIRMED', 'SUGGESTION'] },
     strategy: String,
     reason: String,
   },

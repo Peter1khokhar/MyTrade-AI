@@ -23,8 +23,22 @@ export interface PromptParams {
   killzoneApplies: boolean;
   volumeReliable: boolean;
   learningContext?: string;
+  /** What kind of market the code measured, e.g. "Trending up (ADX 31)" */
+  market?: string;
   /** Setup the rule check found; the model reviews it rather than searching for its own */
-  candidate: { side: 'BUY' | 'SELL'; brokenLevel: number; ema200: number; scores: Record<string, number> };
+  candidate: {
+    side: 'BUY' | 'SELL';
+    /** True: confirmed breakout. False: only the side the evidence leans to. */
+    breakout: boolean;
+    /** Strategy setup found by the playbook, when it is not the plain breakout */
+    play?: { name: string; seen: string };
+    brokenLevel?: number;
+    ema200?: number;
+    scores: Record<string, number>;
+    /** Share of the evidence pointing up (0-100) */
+    up: number;
+    noSetupReason?: string;
+  };
 }
 
 function fmt(n: number, price: number) {
@@ -69,8 +83,23 @@ ${liq || '    - none'}`;
 
 export function buildICTSMCPrompt(p: PromptParams): string {
   const [htf, mid, entry] = p.frames;
+  const c = p.candidate;
+  const level = (n?: number) => (n === undefined ? 'unknown' : fmt(n, p.currentPrice));
 
-  return `You are a disciplined ICT / Smart Money Concepts analyst. A rule check found a possible ${p.candidate.side} on ${p.pair}. Review it like a senior trader looking for reasons NOT to take it: answer "${p.candidate.side}" only if the chart supports it, otherwise "HOLD". Saying HOLD on a mediocre setup is the correct, professional answer.
+  const task = c.breakout
+    ? `A rule check found a possible ${c.side} on ${p.pair}. Review it like a senior trader looking for reasons NOT to take it: answer "${c.side}" only if the chart supports it, otherwise "HOLD". Saying HOLD on a mediocre setup is the correct, professional answer.`
+    : c.play
+    ? `A rule check found a "${c.play.name}" setup to ${c.side} on ${p.pair}. Review it like a senior trader: answer "${c.side}" if the chart supports it, or "HOLD" if you would rather wait. In the reason, explain the whole situation in plain English for a trader who is still learning: what each timeframe shows, what speaks for the ${c.side}, what speaks against it, and what to watch next.`
+    : `There is no confirmed setup on ${p.pair}, but the trader wants to know which way the market leans and what to do now. The measured evidence leans ${c.side}. Answer "${c.side}" if that is a fair reading of the chart, or "HOLD" if you would rather wait. In the reason, explain the whole situation in plain English for a trader who is still learning: what each timeframe shows, what speaks for the ${c.side}, what speaks against it, and what to watch next.`;
+  const found = c.breakout
+    ? `- ${c.side}: the last ${entry.timeframe} candle closed ${c.side === 'BUY' ? 'above' : 'below'} its 20-candle range at ${level(c.brokenLevel)}, on the ${c.side === 'BUY' ? 'upper' : 'lower'} side of the 200 EMA (${level(c.ema200)})`
+    : c.play
+    ? `- ${c.play.name}: ${c.play.seen}
+- Evidence: ${c.up}% points up, ${100 - c.up}% points down. 200 EMA: ${level(c.ema200)}`
+    : `- Evidence: ${c.up}% points up, ${100 - c.up}% points down. 200 EMA: ${level(c.ema200)}
+- Why it is not a confirmed setup: ${c.noSetupReason ?? 'the rules were not met'}`;
+
+  return `You are a disciplined ICT / Smart Money Concepts analyst. ${task}
 
 ## Context
 - Instrument: ${p.pair} (${p.assetClass})
@@ -80,10 +109,10 @@ export function buildICTSMCPrompt(p: PromptParams): string {
     p.killzoneApplies ? '' : ' (24/7 market — score the killzone factor as 1)'
   }
 - Volume data: ${p.volumeReliable ? 'reliable' : 'NOT reliable for this instrument (spot FX has no centralised volume) — score volume and vwap as 0.5; they are excluded from the grade'}
-- Indicator values are computed on CLOSED candles only.
+${p.market ? `- Market state measured in code: ${p.market}\n` : ''}- Indicator values are computed on CLOSED candles only.
 
 ## Setup to review
-- ${p.candidate.side}: the last ${entry.timeframe} candle closed ${p.candidate.side === 'BUY' ? 'above' : 'below'} its 20-candle range at ${fmt(p.candidate.brokenLevel, p.currentPrice)}, on the ${p.candidate.side === 'BUY' ? 'upper' : 'lower'} side of the 200 EMA (${fmt(p.candidate.ema200, p.currentPrice)})
+${found}
 - Factors measured in code (0-1): ${JSON.stringify(p.candidate.scores)}
 
 ## Market data
@@ -108,8 +137,7 @@ Score each confluence factor from 0 to 1 for the ${p.candidate.side}:
 
 Rules:
 - Answer HOLD if ${htf.timeframe} and ${mid.timeframe} structure both oppose the ${p.candidate.side}, or if strong opposing structure sits just ahead of price.
-- Answer HOLD if the breakout looks exhausted: price already far from the broken level compared with ATR.
-- If RSI is extreme (>75 or <25) in the trade direction on the entry timeframe, lower confidence and add a warning.
+${c.breakout ? '- Answer HOLD if the breakout looks exhausted: price already far from the broken level compared with ATR.\n' : ''}- If RSI is extreme (>75 or <25) in the trade direction on the entry timeframe, lower confidence and add a warning.
 - Do NOT output any prices for entry, stop or targets — those are calculated from structure by the system.
 - Be specific: reference the actual levels above in your reason.
 - confidence is your honest probability (0–100) that price reaches 1.5R before the stop.

@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { auth } from '@/lib/auth/auth';
-import { getSingleTick, getDeltaPair, SUPPORTED_PAIRS } from '@/lib/market/biquote';
-import { fetchBars } from '@/lib/ai/signal-engine';
+import { DAY, hit } from '@/lib/auth/rate-limit';
+import { getSingleTick, getDeltaPair, isMarketOpen, SUPPORTED_PAIRS } from '@/lib/market/biquote';
+import { fetchBars } from '@/lib/market/bars';
 import { getTrendFilter } from '@/lib/ai/rule-check';
+import { measureLean, MIN_LEAN } from '@/lib/ai/lean';
 import { generateJson } from '@/lib/ai/model';
 import { analyzeAllIndicators, calculateATR } from '@/lib/indicators/technical';
 import { analyzeMarketStructure } from '@/lib/indicators/structure';
@@ -52,6 +54,8 @@ export async function POST(req: Request) {
     if (!tick || !(tick.price > 0)) {
       return NextResponse.json({ success: false, message: 'Market data is not available' }, { status: 404 });
     }
+    if (!isMarketOpen(tick)) return NextResponse.json({ success: false, closed: true, message: `${pair} is closed right now, so its last price is old. Ask again when it opens.` }, { status: 409 });
+    if (!(await hit(`analysis:${session.user.id}`, 30, DAY))) return NextResponse.json({ success: false, message: 'You have used your 30 analyses for today. They keep the free AI available for everyone.' }, { status: 429 });
     const tfs = ['15m', '1h', '4h'] as const;
     const series = await Promise.all(tfs.map((tf) => fetchBars(pair, tf, tick.price)));
     if (series.some((b) => b.length < 50)) {
@@ -61,7 +65,7 @@ export async function POST(req: Request) {
     const p = (n: number) => roundPrice(pair, n);
     const frames = series.map((all, i) => {
       const bars = all.slice(-150);
-      return { tf: tfs[i], ind: analyzeAllIndicators(bars), structure: analyzeMarketStructure(bars) };
+      return { tf: tfs[i], bars, ind: analyzeAllIndicators(bars), structure: analyzeMarketStructure(bars) };
     });
     const [f15, f1h, f4h] = frames;
 
@@ -72,6 +76,13 @@ export async function POST(req: Request) {
     }, 0); // -12 … 12
     const marketBias = points >= 4 ? 'BULLISH' : points <= -4 ? 'BEARISH' : 'NEUTRAL';
     const biasStrength = Math.abs(points) >= 10 ? 'STRONG' : Math.abs(points) >= 6 ? 'MODERATE' : 'WEAK';
+
+    // Always say which way the evidence points, even when no setup is confirmed.
+    const lean = measureLean(tick.price, [f4h, f1h, f15], getTrendFilter(series[1], tick.price)?.side ?? null);
+    const leanLine =
+      lean.score < MIN_LEAN
+        ? `Evidence is split: ${lean.up}/100 up, ${lean.down}/100 down.`
+        : `Evidence leans ${lean.side === 'BUY' ? 'up' : 'down'}: ${lean.score}/100. This counts signs on the chart, it is not a win chance.`;
 
     // ── Key levels: real swing points, nearest first ──
     const swings = [...f4h.structure.swings, ...f1h.structure.swings];
@@ -150,7 +161,7 @@ Return ONLY JSON with exactly the same fields as Facts, each value one or two se
       success: true,
       pair,
       currentPrice: p(tick.price),
-      analysis: { marketBias, biasStrength, keyLevels, bestSession, volatility, ...narrative },
+      analysis: { marketBias, biasStrength, keyLevels, bestSession, volatility, ...narrative, recommendation: `${leanLine} ${narrative.recommendation}` },
       marketData: { rsi15m: f15.ind.rsi.toFixed(2), rsi1h: f1h.ind.rsi.toFixed(2), rsi4h: f4h.ind.rsi.toFixed(2) },
     });
   } catch (error) {

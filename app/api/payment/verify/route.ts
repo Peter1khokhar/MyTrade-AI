@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { auth } from '@/lib/auth/auth';
+import { PAYMENTS_ENABLED, PAYMENTS_OFF } from '@/lib/payment/enabled';
 import connectDB from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
 import Payment from '@/lib/db/models/Payment';
@@ -28,6 +29,7 @@ const schema = z.object({
 // ═══════════════════════════════════════════════════════════
 
 export async function POST(req: Request) {
+  if (!PAYMENTS_ENABLED) return NextResponse.json({ success: false, message: PAYMENTS_OFF }, { status: 503 });
   try {
     // 1. Auth check
     const session = await auth();

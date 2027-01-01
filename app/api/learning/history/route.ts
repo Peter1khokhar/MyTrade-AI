@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth/auth';
 import connectDB from '@/lib/db/connect';
-import LearningLog from '@/lib/db/models/LearningLog';
+import LearningLog, { LEARNING_ENGINE } from '@/lib/db/models/LearningLog';
 import mongoose from 'mongoose';
 
 export async function GET() {
@@ -18,6 +18,7 @@ export async function GET() {
     
     const logs = await LearningLog.find({
       userId: new mongoose.Types.ObjectId(session.user.id),
+      engine: LEARNING_ENGINE,
     })
       .sort({ createdAt: -1 })
       .limit(20)

@@ -21,6 +21,13 @@ export interface ISignal extends Document {
     reason: string;
   };
     qualityScore?: number;
+  setup?: 'CONFIRMED' | 'SUGGESTION' | 'NONE';
+  /** Share of the evidence pointing up and down (adds up to 100) */
+  lean?: { up: number; down: number };
+  chanceMeasured?: boolean;
+  size?: { riskPct: number; unitsPer1000: number; unitName: string } | null;
+  lesson?: string;
+  market?: { state: string; adx: number; strategy: string | null; seen: string; past: { avgR: number; won?: number; trades?: number } | null; skipped: string[] } | null;
   confluenceBreakdown?: any; // Ya Record<string, number>
   warnings?: string[];
   marketData: {
@@ -82,6 +89,12 @@ const SignalSchema = new Schema<ISignal>(
       reason: { type: String, default: '' },
     },
      qualityScore: { type: Number, default: 0 },
+    setup: { type: String, enum: ['CONFIRMED', 'SUGGESTION', 'NONE'] },
+    lean: { type: Schema.Types.Mixed },
+    chanceMeasured: Boolean,
+    size: { type: Schema.Types.Mixed },
+    lesson: { type: String },
+    market: { type: Schema.Types.Mixed },
     confluenceBreakdown: { type: Schema.Types.Mixed, default: {} },
     warnings: { type: [String], default: [] },
     marketData: {

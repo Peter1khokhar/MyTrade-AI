@@ -15,7 +15,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0A0A0F] transition-colors">
+    <div className="min-h-screen bg-slate-50 dark:bg-[var(--background)] transition-colors">
       <AdminSidebar />
       <div className="lg:ml-64">
         <AdminTopbar

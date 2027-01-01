@@ -54,6 +54,16 @@ export function getYahooSymbol(pair: string): string {
 export interface MarketTick {
   symbol: string; displaySymbol: string; price: number; change: number;
   changePercent: number; high?: number; low?: number; deltaPair: string;
+  /** Live spread in price units, when the feed gives one */
+  spread?: number;
+  /** Seconds since the last quote */
+  ageSec?: number;
+  marketOpen?: boolean;
+}
+
+/** Half an hour without a quote counts as closed too: indices only report the time of their last price. */
+export function isMarketOpen(tick: Pick<MarketTick, 'marketOpen' | 'ageSec'>): boolean {
+  return tick.marketOpen !== false && (tick.ageSec ?? 0) < 1800;
 }
 
 /** The price feed sometimes drops a connection; one more try usually works. */
@@ -81,6 +91,7 @@ export async function getSingleTick(symbol: string): Promise<MarketTick | null> 
         change: meta.regularMarketPrice - meta.previousClose,
         changePercent: ((meta.regularMarketPrice - meta.previousClose) / meta.previousClose) * 100,
         high: meta.regularMarketDayHigh, low: meta.regularMarketDayLow,
+        ageSec: meta.regularMarketTime ? Math.max(0, Math.round(Date.now() / 1000 - meta.regularMarketTime)) : undefined,
       };
     }
 
@@ -91,7 +102,10 @@ export async function getSingleTick(symbol: string): Promise<MarketTick | null> 
     return {
       symbol, displaySymbol: getDisplayName(symbol), deltaPair,
       price: data.mid || 0, change: data.dayDiff || 0,
-      changePercent: data.dayDiffPercent || 0, high: data.dayHigh, low: data.dayLow,
+      changePercent: data.dayDiffPercent || 0, high: data.dayHigh ?? data.high, low: data.dayLow ?? data.low,
+      spread: data.spread > 0 ? data.spread : undefined,
+      ageSec: data.quoteAgeSeconds,
+      marketOpen: data.marketState ? data.marketState === 'open' : undefined,
     };
   } catch (error) {
     console.error(`❌ Error fetching ${symbol}:`, error);
@@ -126,6 +140,7 @@ export async function getOHLC(symbol: string, interval = '15m', limit = 100): Pr
 // Yahoo has no 4h interval — 4h bars are built from 1h bars.
 // Ranges are chosen to return comfortably more than 100 bars for each interval.
 const YAHOO_RANGE: Record<string, { interval: string; range: string }> = {
+  '1m': { interval: '1m', range: '5d' },
   '5m': { interval: '5m', range: '1mo' },
   '15m': { interval: '15m', range: '1mo' },
   '30m': { interval: '30m', range: '1mo' },
