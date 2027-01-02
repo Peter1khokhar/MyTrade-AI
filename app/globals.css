@@ -3,166 +3,167 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ═══════════════════════════════════════════════════════════
-   MyTrade AI — Design System "Midnight Slate"
-   Calm slate surfaces, one muted blue accent, no glow, no gradients.
-   Green, red and gold only ever mean buy, sell and wait.
+   MyTrade AI — Design System "Teal Glow"
+   Near-black teal surfaces, one bright teal accent, round cards, pill buttons.
+   Light falls from the top left; only key cards get a glowing edge.
+   Green, pink-red and gold only ever mean buy, sell and wait.
    Two themes, both dark: Midnight (default) and Soft (data-theme="soft").
    The Tailwind palettes below are retuned so every page that uses
    slate / blue / purple / orange / green / red picks up the system for free.
    ═══════════════════════════════════════════════════════════ */
 
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-poppins), var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: var(--font-poppins), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-poppins), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, 'SF Mono', Menlo, monospace;
-  --font-fancy: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-fancy: var(--font-poppins), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* Petrol neutrals */
-  --color-slate-50: #f4f7fa;
-  --color-slate-100: #e7ecf2;
-  --color-slate-200: #cdd6e0;
-  --color-slate-300: #b9c4d0;
-  --color-slate-400: #9aa7b5;
-  --color-slate-500: #9aa7b5;
-  --color-slate-600: #7c8998;
-  --color-slate-700: #3a4757;
-  --color-slate-800: #2b3542;
-  --color-slate-900: #1d2530;
-  --color-slate-950: #151a22;
+  /* Near-black teal neutrals */
+  --color-slate-50: #f3faf9;
+  --color-slate-100: #eaf4f3;
+  --color-slate-200: #c9d8d7;
+  --color-slate-300: #b3c5c5;
+  --color-slate-400: #8fa5a7;
+  --color-slate-500: #8fa5a7;
+  --color-slate-600: #718789;
+  --color-slate-700: #26393e;
+  --color-slate-800: #15242a;
+  --color-slate-900: #0a1317;
+  --color-slate-950: #050b0e;
 
-  /* Dusk sky: information, HOLD, entry line */
-  --color-blue-50: #eef2f7;
-  --color-blue-100: #dde5ee;
-  --color-blue-200: #c3d0de;
-  --color-blue-300: #a9bbce;
-  --color-blue-400: #8fa8c2;
-  --color-blue-500: #7892ae;
-  --color-blue-600: #6a84a0;
-  --color-blue-700: #4f677f;
-  --color-blue-800: #3a4d61;
-  --color-blue-900: #2c3a4a;
-  --color-blue-950: #212b37;
+  /* Teal accent: buttons, selected, entry line */
+  --color-blue-50: #e6fdfa;
+  --color-blue-100: #c9faf4;
+  --color-blue-200: #9bf3ea;
+  --color-blue-300: #66ebdf;
+  --color-blue-400: #3be5d7;
+  --color-blue-500: #14e0cf;
+  --color-blue-600: #0fbfb1;
+  --color-blue-700: #0b8d84;
+  --color-blue-800: #0a5f5a;
+  --color-blue-900: #0a403e;
+  --color-blue-950: #072b2a;
 
-  --color-indigo-50: #eef2f7;
-  --color-indigo-100: #dde5ee;
-  --color-indigo-200: #c3d0de;
-  --color-indigo-300: #a9bbce;
-  --color-indigo-400: #8fa8c2;
-  --color-indigo-500: #7892ae;
-  --color-indigo-600: #6a84a0;
-  --color-indigo-700: #4f677f;
-  --color-indigo-800: #3a4d61;
-  --color-indigo-900: #2c3a4a;
-  --color-indigo-950: #212b37;
+  --color-indigo-50: #e6fdfa;
+  --color-indigo-100: #c9faf4;
+  --color-indigo-200: #9bf3ea;
+  --color-indigo-300: #66ebdf;
+  --color-indigo-400: #3be5d7;
+  --color-indigo-500: #14e0cf;
+  --color-indigo-600: #0fbfb1;
+  --color-indigo-700: #0b8d84;
+  --color-indigo-800: #0a5f5a;
+  --color-indigo-900: #0a403e;
+  --color-indigo-950: #072b2a;
 
-  /* Clay and apricot: older purple, orange and pink spots all land here */
-  --color-purple-50: #eef2f7;
-  --color-purple-100: #dde5ee;
-  --color-purple-200: #c3d0de;
-  --color-purple-300: #a9bbce;
-  --color-purple-400: #8fa8c2;
-  --color-purple-500: #7892ae;
-  --color-purple-600: #6a84a0;
-  --color-purple-700: #4f677f;
-  --color-purple-800: #3a4d61;
-  --color-purple-900: #2c3a4a;
-  --color-purple-950: #212b37;
+  /* Older purple, orange and pink spots all land on the accent */
+  --color-purple-50: #e6fdfa;
+  --color-purple-100: #c9faf4;
+  --color-purple-200: #9bf3ea;
+  --color-purple-300: #66ebdf;
+  --color-purple-400: #3be5d7;
+  --color-purple-500: #14e0cf;
+  --color-purple-600: #0fbfb1;
+  --color-purple-700: #0b8d84;
+  --color-purple-800: #0a5f5a;
+  --color-purple-900: #0a403e;
+  --color-purple-950: #072b2a;
 
-  --color-orange-50: #eef2f7;
-  --color-orange-100: #dde5ee;
-  --color-orange-200: #c3d0de;
-  --color-orange-300: #a9bbce;
-  --color-orange-400: #8fa8c2;
-  --color-orange-500: #7892ae;
-  --color-orange-600: #6a84a0;
-  --color-orange-700: #4f677f;
-  --color-orange-800: #3a4d61;
-  --color-orange-900: #2c3a4a;
-  --color-orange-950: #212b37;
+  --color-orange-50: #e6fdfa;
+  --color-orange-100: #c9faf4;
+  --color-orange-200: #9bf3ea;
+  --color-orange-300: #66ebdf;
+  --color-orange-400: #3be5d7;
+  --color-orange-500: #14e0cf;
+  --color-orange-600: #0fbfb1;
+  --color-orange-700: #0b8d84;
+  --color-orange-800: #0a5f5a;
+  --color-orange-900: #0a403e;
+  --color-orange-950: #072b2a;
 
-  --color-pink-50: #eef2f7;
-  --color-pink-100: #dde5ee;
-  --color-pink-200: #c3d0de;
-  --color-pink-300: #a9bbce;
-  --color-pink-400: #8fa8c2;
-  --color-pink-500: #7892ae;
-  --color-pink-600: #6a84a0;
-  --color-pink-700: #4f677f;
-  --color-pink-800: #3a4d61;
-  --color-pink-900: #2c3a4a;
-  --color-pink-950: #212b37;
+  --color-pink-50: #e6fdfa;
+  --color-pink-100: #c9faf4;
+  --color-pink-200: #9bf3ea;
+  --color-pink-300: #66ebdf;
+  --color-pink-400: #3be5d7;
+  --color-pink-500: #14e0cf;
+  --color-pink-600: #0fbfb1;
+  --color-pink-700: #0b8d84;
+  --color-pink-800: #0a5f5a;
+  --color-pink-900: #0a403e;
+  --color-pink-950: #072b2a;
 
   /* WAIT */
-  --color-amber-50: #f8f1e6;
-  --color-amber-100: #efe1c9;
-  --color-amber-200: #e2caa3;
-  --color-amber-300: #d4b584;
-  --color-amber-400: #c5a16b;
-  --color-amber-500: #c5a16b;
-  --color-amber-600: #a88553;
-  --color-amber-700: #85693f;
-  --color-amber-800: #63502f;
-  --color-amber-900: #453922;
-  --color-amber-950: #2e2718;
+  --color-amber-50: #fff6e0;
+  --color-amber-100: #fde9bd;
+  --color-amber-200: #f9d78c;
+  --color-amber-300: #f5c864;
+  --color-amber-400: #f0b94a;
+  --color-amber-500: #f0b94a;
+  --color-amber-600: #c8922c;
+  --color-amber-700: #966c1f;
+  --color-amber-800: #664a17;
+  --color-amber-900: #443211;
+  --color-amber-950: #2c210d;
 
   /* Long / profit */
-  --color-green-50: #e9f3ee;
-  --color-green-100: #cfe4d9;
-  --color-green-200: #a6cdb9;
-  --color-green-300: #7db69b;
-  --color-green-400: #5aa685;
-  --color-green-500: #4f9a7a;
-  --color-green-600: #3f8166;
-  --color-green-700: #336a53;
-  --color-green-800: #285141;
-  --color-green-900: #203e33;
-  --color-green-950: #172b24;
+  --color-green-50: #e5fbf0;
+  --color-green-100: #c2f5da;
+  --color-green-200: #8eebba;
+  --color-green-300: #5fe3a1;
+  --color-green-400: #34d98a;
+  --color-green-500: #22c678;
+  --color-green-600: #1a9f60;
+  --color-green-700: #157a4b;
+  --color-green-800: #115a39;
+  --color-green-900: #0d402a;
+  --color-green-950: #092a1c;
 
-  --color-emerald-50: #e9f3ee;
-  --color-emerald-100: #cfe4d9;
-  --color-emerald-200: #a6cdb9;
-  --color-emerald-300: #7db69b;
-  --color-emerald-400: #5aa685;
-  --color-emerald-500: #4f9a7a;
-  --color-emerald-600: #3f8166;
-  --color-emerald-700: #336a53;
-  --color-emerald-800: #285141;
-  --color-emerald-900: #203e33;
-  --color-emerald-950: #172b24;
+  --color-emerald-50: #e5fbf0;
+  --color-emerald-100: #c2f5da;
+  --color-emerald-200: #8eebba;
+  --color-emerald-300: #5fe3a1;
+  --color-emerald-400: #34d98a;
+  --color-emerald-500: #22c678;
+  --color-emerald-600: #1a9f60;
+  --color-emerald-700: #157a4b;
+  --color-emerald-800: #115a39;
+  --color-emerald-900: #0d402a;
+  --color-emerald-950: #092a1c;
 
-  --color-teal-50: #e9f3ee;
-  --color-teal-100: #cfe4d9;
-  --color-teal-200: #a6cdb9;
-  --color-teal-300: #7db69b;
-  --color-teal-400: #5aa685;
-  --color-teal-500: #4f9a7a;
-  --color-teal-600: #3f8166;
-  --color-teal-700: #336a53;
-  --color-teal-800: #285141;
-  --color-teal-900: #203e33;
-  --color-teal-950: #172b24;
+  --color-teal-50: #e5fbf0;
+  --color-teal-100: #c2f5da;
+  --color-teal-200: #8eebba;
+  --color-teal-300: #5fe3a1;
+  --color-teal-400: #34d98a;
+  --color-teal-500: #22c678;
+  --color-teal-600: #1a9f60;
+  --color-teal-700: #157a4b;
+  --color-teal-800: #115a39;
+  --color-teal-900: #0d402a;
+  --color-teal-950: #092a1c;
 
   /* Short / loss */
-  --color-red-50: #f9eeef;
-  --color-red-100: #f0d8da;
-  --color-red-200: #e3b9bd;
-  --color-red-300: #d79a9f;
-  --color-red-400: #c8757b;
-  --color-red-500: #c8757b;
-  --color-red-600: #ae5c63;
-  --color-red-700: #8c484e;
-  --color-red-800: #6a373c;
-  --color-red-900: #4b292d;
-  --color-red-950: #331d20;
+  --color-red-50: #ffeaf0;
+  --color-red-100: #ffd0dd;
+  --color-red-200: #ffa6be;
+  --color-red-300: #ff7d9f;
+  --color-red-400: #ff5580;
+  --color-red-500: #ff5580;
+  --color-red-600: #e03a66;
+  --color-red-700: #a82b4d;
+  --color-red-800: #771f38;
+  --color-red-900: #4f1626;
+  --color-red-950: #330f19;
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 9px;
-  --radius-xl: 14px;
-  --radius-2xl: 14px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-2xl: 22px;
 
-  --color-white: #e7ecf2;
+  --color-white: #eaf4f3;
 
   --animate-ticker: ticker 60s linear infinite;
   --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
@@ -219,78 +220,80 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --background: #151a22;
-    --foreground: #e7ecf2;
-    --surface: #1d2530;
-    --surface-2: #252f3c;
-    --card: #1d2530;
-    --card-foreground: #e7ecf2;
-    --popover: #252f3c;
-    --popover-foreground: #e7ecf2;
-    --primary: #7892ae;
-    --primary-hover: #8fa8c2;
-    --primary-foreground: #11161d;
-    --secondary: #252f3c;
-    --secondary-foreground: #e7ecf2;
-    --muted: #252f3c;
-    --muted-foreground: #9aa7b5;
-    --accent: #2b3542;
-    --accent-foreground: #e7ecf2;
-    --destructive: #c8757b;
-    --destructive-foreground: #1b1113;
-    --border: #303b49;
-    --input: #303b49;
-    --ring: #7892ae;
-    --success: #5aa685;
-    --warning: #c5a16b;
-    --long: #5aa685;
-    --short: #c8757b;
+    --background: #050b0e;
+    --foreground: #eaf4f3;
+    --surface: #0a1317;
+    --surface-2: #101c21;
+    --card: #0a1317;
+    --card-foreground: #eaf4f3;
+    --popover: #101c21;
+    --popover-foreground: #eaf4f3;
+    --primary: #14e0cf;
+    --primary-hover: #3be5d7;
+    --primary-foreground: #03211f;
+    --secondary: #101c21;
+    --secondary-foreground: #eaf4f3;
+    --muted: #101c21;
+    --muted-foreground: #8fa5a7;
+    --accent: #15242a;
+    --accent-foreground: #eaf4f3;
+    --destructive: #ff5580;
+    --destructive-foreground: #2a0610;
+    --border: #1a2b30;
+    --input: #1a2b30;
+    --ring: #14e0cf;
+    --success: #34d98a;
+    --warning: #f0b94a;
+    --long: #34d98a;
+    --short: #ff5580;
     /* Chart lines */
-    --line-fast: #c5a16b;
-    --line-mid: #7892ae;
-    --line-slow: #a3b0c0;
-    --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.12);
+    --line-fast: #f0b94a;
+    --line-mid: #14e0cf;
+    --line-slow: #b3c5c5;
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.28);
+    --light: 0.32;
   }
 
   [data-theme='soft'] {
-    --background: #1f2731;
-    --foreground: #f1f5f9;
-    --surface: #28323e;
-    --surface-2: #313d4b;
-    --card: #28323e;
-    --card-foreground: #f1f5f9;
-    --popover: #313d4b;
-    --popover-foreground: #f1f5f9;
-    --primary: #8ca5c0;
-    --primary-hover: #a1b7cf;
-    --secondary: #313d4b;
-    --secondary-foreground: #f1f5f9;
-    --muted: #313d4b;
-    --muted-foreground: #b0bcc9;
-    --accent: #384554;
-    --accent-foreground: #f1f5f9;
-    --destructive: #d98a90;
-    --border: #3c4858;
-    --input: #3c4858;
-    --ring: #8ca5c0;
-    --success: #6cb797;
-    --warning: #d2b07c;
-    --long: #6cb797;
-    --short: #d98a90;
-    --line-fast: #d2b07c;
-    --line-mid: #8ca5c0;
-    --line-slow: #b9c4d0;
-    --color-slate-400: #b0bcc9;
-    --color-slate-500: #b0bcc9;
-    --color-slate-600: #93a1b0;
-    --color-slate-700: #4a5868;
-    --color-slate-800: #384554;
-    --color-slate-900: #28323e;
-    --color-slate-950: #1f2731;
-    --color-blue-400: #a1b7cf;
-    --color-green-400: #6cb797;
-    --color-red-400: #d98a90;
-    --color-amber-400: #d2b07c;
+    --light: 0.38;
+    --background: #0d191d;
+    --foreground: #f3fbfa;
+    --surface: #132227;
+    --surface-2: #1a2d33;
+    --card: #132227;
+    --card-foreground: #f3fbfa;
+    --popover: #1a2d33;
+    --popover-foreground: #f3fbfa;
+    --primary: #3be5d7;
+    --primary-hover: #66ebdf;
+    --secondary: #1a2d33;
+    --secondary-foreground: #f3fbfa;
+    --muted: #1a2d33;
+    --muted-foreground: #a6babb;
+    --accent: #20363d;
+    --accent-foreground: #f3fbfa;
+    --destructive: #ff7598;
+    --border: #274046;
+    --input: #274046;
+    --ring: #3be5d7;
+    --success: #4fe09b;
+    --warning: #f5c864;
+    --long: #4fe09b;
+    --short: #ff7598;
+    --line-fast: #f5c864;
+    --line-mid: #3be5d7;
+    --line-slow: #b3c5c5;
+    --color-slate-400: #a6babb;
+    --color-slate-500: #a6babb;
+    --color-slate-600: #87a0a2;
+    --color-slate-700: #31494f;
+    --color-slate-800: #20363d;
+    --color-slate-900: #132227;
+    --color-slate-950: #0d191d;
+    --color-blue-400: #66ebdf;
+    --color-green-400: #4fe09b;
+    --color-red-400: #ff7598;
+    --color-amber-400: #f5c864;
   }
 
   * {
@@ -307,15 +310,26 @@
     min-height: 100vh;
     color: var(--foreground);
     font-family: var(--font-body);
-    font-feature-settings: 'cv11';
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* The light from the top left corner */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 34rem at -6% -14%, color-mix(in srgb, var(--primary) calc(var(--light) * 100%), transparent), transparent 70%),
+      radial-gradient(46rem 30rem at 108% 112%, color-mix(in srgb, var(--primary) calc(var(--light) * 35%), transparent), transparent 70%);
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     font-weight: 600;
-    letter-spacing: -0.022em;
+    letter-spacing: -0.012em;
     color: var(--foreground);
   }
 
@@ -381,10 +395,26 @@
 
 /* Hairline surface used across the app shell */
 @utility panel {
-  background: var(--surface);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 5%, var(--surface)), var(--surface) 45%);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
+}
+
+/* Lit corners for the one or two cards that matter most on a screen */
+@utility glow-edge {
+  --glow: var(--primary);
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1.5px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(135deg, var(--glow), transparent 28%, transparent 74%, color-mix(in srgb, var(--glow) 75%, transparent));
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
 }
 
 /* Small label used above values */
@@ -409,8 +439,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 9px;
+  white-space: nowrap;
+  border-radius: 999px;
   background: var(--primary);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--primary) 22%, transparent);
   color: var(--primary-foreground);
   font-weight: 600;
   font-size: 14px;
@@ -429,22 +461,6 @@
 }
 
 /* ── Admin cards (kept for admin pages) ───────────────────── */
-.admin-card {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.admin-card:hover {
-  border-color: color-mix(in oklab, var(--foreground) 14%, transparent);
-}
-
-.admin-card-subtle {
-  background-color: var(--surface-2);
-  border-radius: 12px;
-}
-
 .font-thin-text {
   font-weight: 300;
   letter-spacing: -0.01em;

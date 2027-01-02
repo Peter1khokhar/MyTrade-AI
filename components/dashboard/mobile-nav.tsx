@@ -18,7 +18,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]  lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto grid h-16 max-w-md grid-cols-5 items-center">
         {ITEMS.map(({ title, href, icon: Icon }) => {
@@ -32,7 +32,7 @@ export function MobileNav() {
                 className={cn('flex min-h-12 flex-col items-center justify-center gap-0.5 text-[11px] font-medium', active ? 'text-primary' : 'text-slate-500')}
               >
                 {main ? (
-                  <span className="flex size-8 items-center justify-center rounded-[9px] bg-primary text-primary-foreground">
+                  <span className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
                     <Icon className="size-5" />
                   </span>
                 ) : (

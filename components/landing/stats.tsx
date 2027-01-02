@@ -23,17 +23,16 @@ const STEPS = [
 
 export function LandingStats() {
   return (
-    <section id="how" className="border-y border-slate-200 bg-white py-24 dark:border-border dark:bg-slate-950 lg:py-32">
+    <section id="how" className="py-12 lg:py-16">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="max-w-2xl">
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">From chart to trade plan in four steps.</h2>
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">From chart to trade plan in four steps.</h2>
         </div>
-        <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s) => (
-            <li key={s.n} className="relative border-t border-slate-200 pt-6 dark:border-border">
-              <span className="absolute -top-px left-0 h-px w-12 bg-blue-500" />
-              <span className="font-mono text-xs text-slate-400">{s.n}</span>
-              <h3 className="mt-3 text-base font-semibold">{s.title}</h3>
+            <li key={s.n} className="panel p-6">
+              <span className="flex size-11 items-center justify-center rounded-full border border-primary/40 text-sm font-semibold text-primary">{Number(s.n)}</span>
+              <h3 className="mt-5 text-base font-semibold">{s.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-500">{s.body}</p>
             </li>
           ))}

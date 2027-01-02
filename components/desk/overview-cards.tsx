@@ -30,13 +30,13 @@ export function OverviewCards() {
         icon={ScanSearch}
         hint={!items ? (scanFailed ? 'The scan failed. Trying again.' : 'Scanning now') : checked === items.length ? 'All data is good' : `${items.length - checked} closed or without good data now`}
       >
-        {items ? <span className="font-mono"><CountUp value={items.length} /></span> : wait}
+        {items ? <span className="tabular-nums"><CountUp value={items.length} /></span> : wait}
       </Card>
       <Card label="Valid setups" icon={Hourglass} hint={items ? `${candidates} more waiting for confirmation` : 'Scanning now'}>
-        {items ? <span className="font-mono"><CountUp value={ready} /></span> : wait}
+        {items ? <span className="tabular-nums"><CountUp value={ready} /></span> : wait}
       </Card>
       <Card label="Open positions" icon={BriefcaseBusiness} hint={risk ? `On paper, your limit is ${risk.settings.maxOpen}` : 'On paper'}>
-        {risk ? <span className="font-mono"><CountUp value={risk.open.length} /></span> : wait}
+        {risk ? <span className="tabular-nums"><CountUp value={risk.open.length} /></span> : wait}
       </Card>
       <Card label="AI engine" icon={Bot} hint={ai ? AI_TEXT[ai].hint : 'Checking'}>
         {ai ? AI_TEXT[ai].label.replace('AI ', '').replace(/^./, (c) => c.toUpperCase()) : wait}

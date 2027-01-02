@@ -66,17 +66,16 @@ export default function AdminUsersPage() {
   }, [search, planFilter, statusFilter, sort, page]);
 
   return (
-    <div className="space-y-5 max-w-7xl">
+    <div className="space-y-5">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <h1 className="text-xl lg:text-2xl font-light text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
-          <UsersIcon className="w-5 h-5 text-amber-500" strokeWidth={1.5} />
+        <h1 className="text-2xl lg:text-[28px] font-semibold text-foreground flex items-center gap-2">
           Users Management
         </h1>
-        <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           {pagination?.total || 0} total users
         </p>
       </motion.div>
@@ -86,13 +85,13 @@ export default function AdminUsersPage() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="admin-card p-4 space-y-3"
+        className="panel p-4 space-y-3"
       >
         {/* Search */}
         <div className="relative">
           <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-[var(--muted-foreground)]"
-            strokeWidth={1.5}
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground"
+            strokeWidth={1.9}
           />
           <Input
             placeholder="Search by name or email..."
@@ -101,7 +100,7 @@ export default function AdminUsersPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            className="pl-9 h-10 bg-slate-50 dark:bg-[var(--border)] border-0 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-[var(--muted-foreground)] text-sm font-light"
+            className="pl-10 h-11 text-foreground text-sm"
           />
         </div>
 
@@ -109,7 +108,7 @@ export default function AdminUsersPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {/* Plan Filter */}
           <div>
-            <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mb-1.5 uppercase tracking-wider">
+            <p className="text-[11px] text-muted-foreground mb-1.5">
               Plan
             </p>
             <div className="flex flex-wrap gap-1">
@@ -121,10 +120,10 @@ export default function AdminUsersPage() {
                     setPage(1);
                   }}
                   className={cn(
-                    'px-2 py-1 rounded-md text-[11px] font-light transition-all',
+                    'inline-flex min-h-9 items-center rounded-full px-3 text-xs font-medium transition-colors',
                     planFilter === p
-                      ? 'bg-amber-500 text-white'
-                      : 'bg-slate-100 dark:bg-[var(--border)] text-slate-600 dark:text-[var(--muted-foreground)] hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-secondary text-muted-foreground hover:text-foreground'
                   )}
                 >
                   {p}
@@ -135,7 +134,7 @@ export default function AdminUsersPage() {
 
           {/* Status Filter */}
           <div>
-            <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mb-1.5 uppercase tracking-wider">
+            <p className="text-[11px] text-muted-foreground mb-1.5">
               Status
             </p>
             <div className="flex flex-wrap gap-1">
@@ -147,10 +146,10 @@ export default function AdminUsersPage() {
                     setPage(1);
                   }}
                   className={cn(
-                    'px-2 py-1 rounded-md text-[11px] font-light transition-all',
+                    'inline-flex min-h-9 items-center rounded-full px-3 text-xs font-medium transition-colors',
                     statusFilter === s
-                      ? 'bg-amber-500 text-white'
-                      : 'bg-slate-100 dark:bg-[var(--border)] text-slate-600 dark:text-[var(--muted-foreground)] hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-secondary text-muted-foreground hover:text-foreground'
                   )}
                 >
                   {s}
@@ -161,7 +160,7 @@ export default function AdminUsersPage() {
 
           {/* Sort */}
           <div>
-            <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mb-1.5 uppercase tracking-wider">
+            <p className="text-[11px] text-muted-foreground mb-1.5">
               Sort By
             </p>
             <div className="flex flex-wrap gap-1">
@@ -170,10 +169,10 @@ export default function AdminUsersPage() {
                   key={s.value}
                   onClick={() => setSort(s.value)}
                   className={cn(
-                    'px-2 py-1 rounded-md text-[11px] font-light transition-all',
+                    'inline-flex min-h-9 items-center rounded-full px-3 text-xs font-medium transition-colors',
                     sort === s.value
-                      ? 'bg-amber-500 text-white'
-                      : 'bg-slate-100 dark:bg-[var(--border)] text-slate-600 dark:text-[var(--muted-foreground)] hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-secondary text-muted-foreground hover:text-foreground'
                   )}
                 >
                   {s.label}
@@ -187,7 +186,7 @@ export default function AdminUsersPage() {
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-5 h-5 animate-spin text-amber-500" strokeWidth={1.5} />
+          <Loader2 className="w-5 h-5 animate-spin text-primary" strokeWidth={1.9} />
         </div>
       )}
 
@@ -211,10 +210,10 @@ export default function AdminUsersPage() {
       {!isLoading && users.length === 0 && (
         <div className="text-center py-16">
           <UsersIcon
-            className="w-10 h-10 text-slate-300 dark:text-[var(--border)] mx-auto mb-3"
+            className="w-10 h-10 text-muted-foreground mx-auto mb-3"
             strokeWidth={1}
           />
-          <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)]">
+          <p className="text-sm text-muted-foreground">
             No users found
           </p>
         </div>
@@ -223,7 +222,7 @@ export default function AdminUsersPage() {
       {/* Pagination */}
       {!isLoading && pagination && pagination.pages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-xs font-light text-slate-500 dark:text-[var(--muted-foreground)]">
+          <p className="text-xs text-muted-foreground">
             Page {pagination.page} of {pagination.pages}
           </p>
           <div className="flex gap-2">
@@ -232,18 +231,18 @@ export default function AdminUsersPage() {
               size="sm"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="bg-slate-50 dark:bg-[var(--border)] border-0 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[var(--border)] h-8"
+              className="bg-secondary border-0 text-foreground hover:bg-primary/10 h-8"
             >
-              <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.9} />
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
               disabled={page === pagination.pages}
-              className="bg-slate-50 dark:bg-[var(--border)] border-0 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[var(--border)] h-8"
+              className="bg-secondary border-0 text-foreground hover:bg-primary/10 h-8"
             >
-              <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.9} />
             </Button>
           </div>
         </div>

@@ -10,7 +10,7 @@ import type { RiskSettings, RiskState } from '@/lib/trades/risk';
 import { cn } from '@/lib/utils';
 
 const input =
-  'mt-1.5 h-11 w-full rounded-[10px] border border-border bg-[var(--background)] px-3 font-mono text-sm outline-none focus:border-blue-500';
+  'mt-1.5 h-11 w-full rounded-full border border-border bg-[var(--background)] px-3 font-mono text-sm outline-none focus:border-blue-500';
 
 const FIELDS: { key: keyof RiskSettings; label: string; hint: string; step: string }[] = [
   { key: 'balance', label: 'Account balance (USD)', hint: 'Used only to work out trade size', step: '1' },
@@ -68,7 +68,7 @@ function Status({ risk }: { risk: RiskState }) {
   return (
     <section className="panel p-5">
       <h2 className="text-sm font-semibold">Right now</h2>
-      <p className={cn('mt-4 flex gap-2 rounded-[10px] border p-3 text-sm', risk.canTrade ? 'border-green-500/30 bg-green-500/10' : 'border-red-500/30 bg-red-500/10')}>
+      <p className={cn('mt-4 flex gap-2 rounded-xl border p-3 text-sm', risk.canTrade ? 'border-green-500/30 bg-green-500/10' : 'border-red-500/30 bg-red-500/10')}>
         {risk.canTrade ? <CircleCheck className="mt-0.5 size-4 shrink-0 text-long" /> : <ShieldAlert className="mt-0.5 size-4 shrink-0 text-short" />}
         <span>{risk.canTrade ? 'Your rules allow a new trade.' : risk.reasons.join(' ')}</span>
       </p>
@@ -138,7 +138,7 @@ function OpenTrades({ risk }: { risk: RiskState }) {
                 type="button"
                 disabled={busy === t.id}
                 onClick={() => close(t.id, t.pair)}
-                className="ml-auto h-11 rounded-[10px] border border-border px-3 text-xs font-medium transition-colors hover:bg-secondary disabled:opacity-60 lg:h-8"
+                className="ml-auto h-11 rounded-full border border-border px-3 text-xs font-medium transition-colors hover:bg-secondary disabled:opacity-60 lg:h-8"
               >
                 {busy === t.id ? 'Closing…' : 'Close at live price'}
               </button>
@@ -189,7 +189,7 @@ function Calculator({ settings }: { settings: RiskSettings }) {
           <input type="number" step="any" value={stop} onChange={(e) => setTyped({ entry, stop: e.target.value })} className={input} />
         </label>
       </div>
-      <div className="mt-5 rounded-[10px] bg-secondary p-4">
+      <div className="mt-5 rounded-xl bg-secondary p-4">
         {!settings.balance ? (
           <p className="text-sm text-slate-500">Save your account balance above to see a size.</p>
         ) : !size ? (

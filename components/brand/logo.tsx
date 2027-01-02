@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <span className={cn('inline-flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-primary text-primary-foreground', className)} aria-hidden>
+    <span className={cn('inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground', className)} aria-hidden>
       <ChartNoAxesCombined className="size-5" strokeWidth={2.2} />
     </span>
   );

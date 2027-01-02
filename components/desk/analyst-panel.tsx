@@ -36,7 +36,7 @@ export function AnalystPanel({ item }: { item: DeskItem | null }) {
 
   if (!item)
     return (
-      <section className="panel space-y-4 p-5" aria-label="AI analyst" aria-busy>
+      <section className="panel glow-edge space-y-4 p-5" aria-label="AI analyst" aria-busy>
         <div className="skeleton h-5 w-32" />
         <div className="skeleton h-10 w-40" />
         {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-9" />)}
@@ -64,7 +64,7 @@ export function AnalystPanel({ item }: { item: DeskItem | null }) {
   };
 
   return (
-    <section className="panel flex flex-col overflow-hidden" aria-label="AI analyst">
+    <section className="panel glow-edge flex flex-col overflow-hidden" aria-label="AI analyst">
       <header className="flex items-center justify-between border-b border-border px-5 py-3.5">
         <h2 className="text-sm font-semibold">AI market analyst</h2>
         <span className="font-mono text-sm font-semibold">{item.pair}</span>
@@ -94,7 +94,7 @@ export function AnalystPanel({ item }: { item: DeskItem | null }) {
           </div>
 
           {item.news && (
-            <p className="flex gap-2 rounded-[9px] border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed">
+            <p className="flex gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed">
               <Newspaper className="size-4 shrink-0 text-warning" /> {item.news.currency} news within 30 minutes: {item.news.title}. Do not open new trades around it.
             </p>
           )}
@@ -112,7 +112,7 @@ export function AnalystPanel({ item }: { item: DeskItem | null }) {
 
           {d.levels && (
             <div>
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px] [&_dd]:whitespace-nowrap [&_dt]:whitespace-nowrap">
                 {(
                   [
                     ['Entry', d.levels.entry, 'text-blue-600 dark:text-blue-400'],
@@ -182,7 +182,7 @@ export function AnalystPanel({ item }: { item: DeskItem | null }) {
           </details>
 
           {pastLine(item) && (
-            <p className={cn('rounded-[9px] p-3 text-xs leading-relaxed', item.past!.avgR > 0 ? 'bg-secondary' : 'border border-amber-500/30 bg-amber-500/10')}>
+            <p className={cn('rounded-xl p-3 text-xs leading-relaxed', item.past!.avgR > 0 ? 'bg-secondary' : 'border border-amber-500/30 bg-amber-500/10')}>
               {pastLine(item)} {item.past!.avgR <= 0 && 'Treat it as practice.'}
             </p>
           )}
@@ -190,7 +190,7 @@ export function AnalystPanel({ item }: { item: DeskItem | null }) {
           {confirmed && (
             <div>
               {risk && !risk.canTrade ? (
-                <p className="flex gap-2 rounded-[9px] border border-red-500/30 bg-red-500/10 p-3 text-xs leading-relaxed">
+                <p className="flex gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs leading-relaxed">
                   <ShieldAlert className="size-4 shrink-0 text-short" />
                   <span>
                     {risk.reasons[0]} <Link href="/risk" className="font-semibold underline">Risk rules</Link>

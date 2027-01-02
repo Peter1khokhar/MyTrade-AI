@@ -123,7 +123,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: true,
-        message: '🎉 Account created! Check your email for verification code.',
+        message: 'Account created! Check your email for verification code.',
         requiresVerification: true,
         email: email.toLowerCase(),
         expiresInSeconds: OTP_EXPIRY_MINUTES * 60,

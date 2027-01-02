@@ -39,7 +39,7 @@ export function WatchlistPanel({ selected, onSelect }: { selected: string; onSel
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search markets"
           aria-label="Search markets"
-          className="h-10 w-full rounded-[9px] bg-secondary pl-8 pr-2 text-sm outline-none placeholder:text-slate-500 lg:h-8"
+          className="h-10 w-full rounded-full bg-secondary pl-8 pr-2 text-sm outline-none placeholder:text-slate-500 lg:h-8"
         />
       </div>
       <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">

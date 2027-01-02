@@ -20,7 +20,7 @@ function TicketPreview() {
 
   return (
     <div className="relative mx-auto w-full max-w-5xl">
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10 dark:border-border dark:bg-slate-900 dark:shadow-black/40">
+      <div className="panel glow-edge overflow-hidden shadow-[0_0_120px_-20px_color-mix(in_srgb,var(--primary)_35%,transparent)]">
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-border">
           <div className="flex gap-1.5">
             <span className="size-2.5 rounded-full bg-slate-200 dark:bg-slate-700" />
@@ -33,7 +33,7 @@ function TicketPreview() {
           <div className="border-b border-slate-100 p-6 dark:border-border md:border-b-0 md:border-r">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-green-500/15 text-green-600 dark:text-green-400">
+                <span className="flex size-10 items-center justify-center rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
                   <ArrowUpRight className="size-5" />
                 </span>
                 <div>
@@ -52,7 +52,7 @@ function TicketPreview() {
                   <span className="w-10 text-right text-[11px] text-slate-500">{r.k}</span>
                   <div
                     className={
-                      'flex h-8 flex-1 items-center justify-between rounded-md border px-3 font-mono text-[12.5px] ' +
+                      'flex h-8 flex-1 items-center justify-between rounded-full border px-4 font-mono text-[12.5px] ' +
                       (r.t === 'tp'
                         ? 'border-green-500/25 bg-green-500/[0.07] text-green-700 dark:text-green-300'
                         : r.t === 'sl'
@@ -116,13 +116,13 @@ export function LandingHero() {
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
             href="/register"
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            className="btn-primary h-12 px-6"
           >
             Start free <ArrowRight className="size-4" />
           </Link>
           <Link
             href="/login"
-            className="inline-flex h-12 items-center rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-border dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+            className="inline-flex h-12 items-center rounded-full border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-border dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
           >
             Sign in
           </Link>

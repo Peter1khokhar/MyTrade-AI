@@ -15,9 +15,9 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[var(--background)] transition-colors">
+    <div className="min-h-screen">
       <AdminSidebar />
-      <div className="lg:ml-64">
+      <div className="lg:pl-[244px]">
         <AdminTopbar
           userName={admin.name}
           userEmail={admin.email}

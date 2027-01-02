@@ -28,11 +28,11 @@ export class ZonesPrimitive implements ISeriesPrimitive<Time> {
             const bottom = this.series?.priceToCoordinate(z.low);
             if (top == null || bottom == null) continue;
             const x = Math.max(0, this.chart?.timeScale().timeToCoordinate(z.time as Time) ?? 0);
-            const rgb = z.type === 'BULLISH' ? '90,166,133' : '200,117,123';
+            const rgb = z.type === 'BULLISH' ? '52,217,138' : '255,85,128';
             c.fillStyle = `rgba(${rgb},0.10)`;
             c.fillRect(x, top, mediaSize.width - x, Math.max(1, bottom - top));
             c.fillStyle = `rgba(${rgb},0.9)`;
-            c.font = '10px Inter, sans-serif';
+            c.font = '10px Poppins, Inter, sans-serif';
             c.fillText(z.kind === 'FVG' ? 'FVG' : 'Order block', x + 4, top - 3);
           }
         }),

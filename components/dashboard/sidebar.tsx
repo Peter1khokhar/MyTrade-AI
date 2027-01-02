@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, FlaskConical } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Logo } from '@/components/brand/logo';
 import { NAV_GROUPS } from './nav-config';
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
@@ -26,14 +25,14 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group relative flex items-center min-h-11 gap-3 rounded-[9px] px-3 py-2 text-[13.5px] lg:min-h-0 font-medium transition-colors',
+                      'group relative flex items-center min-h-11 gap-3 rounded-xl px-3 py-2 text-[13px] lg:min-h-0 font-medium transition-colors',
                       active
-                        ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
+                        ? 'bg-linear-to-r from-primary/15 to-primary/[0.03] text-foreground'
                         : 'text-slate-500 hover:bg-slate-100/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/40 dark:hover:text-white'
                     )}
                   >
                     {active && (
-                      <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-primary" aria-hidden />
+                      <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-primary shadow-[0_0_14px_2px_var(--primary)]" aria-hidden />
                     )}
                     <Icon
                       className={cn(
@@ -58,9 +57,9 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 export function TestingCard({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="p-3">
-      <Link href="/performance" onClick={onNavigate} className="group block rounded-xl border border-border bg-card p-4 transition-colors hover:bg-accent">
+      <Link href="/performance" onClick={onNavigate} className="glow-edge group block rounded-xl border border-border bg-linear-to-br from-card to-primary/15 p-4 transition-colors hover:to-primary/25">
         <p className="flex items-center justify-between text-sm font-semibold">
-          Free while testing <ArrowUpRight className="size-4 text-slate-400" />
+          <span className="flex items-center gap-2"><FlaskConical className="size-4 text-primary" aria-hidden /> Free while testing</span> <ArrowUpRight className="size-4 text-slate-400" />
         </p>
         <p className="mt-1 text-xs leading-relaxed text-slate-500">See if the signals really make a profit.</p>
       </Link>
@@ -68,12 +67,25 @@ export function TestingCard({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function Sidebar() {
+/** Who is signed in, on top of the menu. */
+export function ProfileCard({ name, email, onNavigate }: { name?: string | null; email?: string | null; onNavigate?: () => void }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-background lg:flex">
-      <div className="flex h-[66px] items-center px-5">
-        <Logo href="/dashboard" subtitle="Market analyst" />
-      </div>
+    <Link href="/profile" onClick={onNavigate} className="flex min-w-0 items-center gap-3 border-b border-border px-5 py-4 transition-colors hover:bg-primary/5">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary ring-2 ring-primary/40" aria-hidden>
+        {(name || 'T').slice(0, 1).toUpperCase()}
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-semibold">{name || 'Trader'}</span>
+        <span className="block truncate text-xs text-slate-500">{email}</span>
+      </span>
+    </Link>
+  );
+}
+
+export function Sidebar({ userName, userEmail }: { userName?: string | null; userEmail?: string | null }) {
+  return (
+    <aside className="panel fixed inset-y-3 left-3 z-30 hidden w-[232px] flex-col overflow-hidden lg:flex">
+      <ProfileCard name={userName} email={userEmail} />
       <SidebarNav />
       <TestingCard />
     </aside>

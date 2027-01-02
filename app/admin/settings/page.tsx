@@ -45,8 +45,8 @@ export default function AdminSettingsPage() {
   return (
     <div className="max-w-3xl space-y-4">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-slate-500">Contact details visitors see on the public pages.</p>
+        <h1 className="text-2xl lg:text-[28px] font-semibold">Settings</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Contact details visitors see on the public pages.</p>
       </div>
       <form onSubmit={save} className="panel space-y-5 p-5">
         {error ? (
@@ -59,7 +59,7 @@ export default function AdminSettingsPage() {
               <div key={f.key} className="space-y-1.5">
                 <Label htmlFor={f.key}>{f.label}</Label>
                 <Input id={f.key} type={f.type} value={form[f.key]} placeholder={f.placeholder} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} className="h-11" />
-                <p className="text-xs text-slate-500">{f.hint}</p>
+                <p className="text-xs text-muted-foreground">{f.hint}</p>
               </div>
             ))}
             <button type="submit" disabled={saving} className="btn-primary h-11 px-5">
@@ -70,7 +70,7 @@ export default function AdminSettingsPage() {
       </form>
       <section className="panel p-5 text-sm">
         <h2 className="text-[17px] font-semibold">Payments and plans</h2>
-        <p className="mt-2 leading-relaxed text-slate-500">
+        <p className="mt-2 leading-relaxed text-muted-foreground">
           {PAYMENTS_ENABLED
             ? 'Razorpay payments are on. Prices and keys are kept in the code and in the Vercel settings, not here.'
             : 'Payments are off while the app is being tested, and every feature is free. Prices and Razorpay keys are kept in the code and in the Vercel settings, not here.'}

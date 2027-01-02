@@ -103,7 +103,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: '🎉 Email verified successfully!',
+      message: 'Email verified successfully!',
       verified: true,
     });
 

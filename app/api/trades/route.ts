@@ -157,7 +157,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: '🎯 Trade is active and being monitored.',
+      message: 'Trade is active and being monitored.',
       trade,
     }, { status: 201 });
 

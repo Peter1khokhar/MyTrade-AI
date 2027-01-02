@@ -11,7 +11,7 @@ export function AdminCard({ children, className }: AdminCardProps) {
   return (
     <Card
       className={cn(
-        'bg-white dark:bg-[var(--surface)] border border-slate-200 dark:border-[var(--border)] shadow-sm transition-colors',
+        'bg-card border border-border shadow-sm transition-colors',
         className
       )}
     >

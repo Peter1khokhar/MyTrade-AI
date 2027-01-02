@@ -145,7 +145,7 @@ export async function PATCH(
 
       return NextResponse.json({
         success: true,
-        message: `✅ ${user.name} is now a special user`,
+        message: `${user.name} is now a special user`,
       });
     }
 
@@ -162,7 +162,7 @@ export async function PATCH(
 
       return NextResponse.json({
         success: true,
-        message: `✅ Special status removed from ${user.name}`,
+        message: `Special status removed from ${user.name}`,
       });
     }
 
@@ -202,7 +202,7 @@ export async function PATCH(
 
       return NextResponse.json({
         success: true,
-        message: `✅ ${user.name} received ${plan.name} (${days} days)`,
+        message: `${user.name} received ${plan.name} (${days} days)`,
       });
     }
 
@@ -217,7 +217,7 @@ export async function PATCH(
 
       return NextResponse.json({
         success: true,
-        message: `✅ ${user.name} blocked`,
+        message: `${user.name} blocked`,
       });
     }
 
@@ -271,7 +271,7 @@ export async function DELETE(
 
     return NextResponse.json({
       success: true,
-      message: `✅ ${user.name} deleted`,
+      message: `${user.name} deleted`,
     });
 
   } catch (error) {

@@ -65,7 +65,7 @@ export default function AdminDashboardPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-5 h-5 animate-spin text-amber-500" strokeWidth={1.5} />
+        <Loader2 className="w-5 h-5 animate-spin text-primary" strokeWidth={1.9} />
       </div>
     );
   }
@@ -73,7 +73,7 @@ export default function AdminDashboardPage() {
   if (!stats) {
     return (
       <div className="text-center py-20">
-        <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)]">
+        <p className="text-sm text-muted-foreground">
           Failed to load stats
         </p>
       </div>
@@ -86,47 +86,47 @@ export default function AdminDashboardPage() {
       value: stats.users.total,
       change: `+${stats.users.newThisWeek} this week`,
       icon: Users,
-      color: 'text-blue-500',
-      bg: 'bg-blue-50 dark:bg-blue-500/10',
+      color: 'text-primary',
+      bg: 'bg-primary/10',
     },
     {
       title: 'Pro Users',
       value: stats.users.pro,
       change: `${stats.users.freeTrial} free trials`,
       icon: Crown,
-      color: 'text-amber-500',
-      bg: 'bg-amber-50 dark:bg-amber-500/10',
+      color: 'text-primary',
+      bg: 'bg-primary/10',
     },
     {
       title: 'Revenue (Month)',
       value: `₹${stats.revenue.thisMonth.toLocaleString('en-IN')}`,
       change: `₹${stats.revenue.today.toLocaleString('en-IN')} today`,
       icon: IndianRupee,
-      color: 'text-green-500',
-      bg: 'bg-green-50 dark:bg-green-500/10',
+      color: 'text-long',
+      bg: 'bg-long/10',
     },
     {
       title: 'Total Signals',
       value: stats.signals.total,
       change: `${stats.signals.today} today`,
       icon: Zap,
-      color: 'text-purple-500',
-      bg: 'bg-purple-50 dark:bg-purple-500/10',
+      color: 'text-primary',
+      bg: 'bg-primary/10',
     },
   ];
 
   return (
-    <div className="space-y-6 max-w-7xl">
+    <div className="space-y-6">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <h1 className="text-xl lg:text-2xl font-light text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-2xl lg:text-[28px] font-semibold text-foreground">
           Welcome back, Admin
         </h1>
-        <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           Here's what's happening with MyTrade AI today
         </p>
       </motion.div>
@@ -142,21 +142,21 @@ export default function AdminDashboardPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05, duration: 0.3 }}
               whileHover={{ y: -2 }}
-              className="admin-card p-5 cursor-pointer"
+              className="panel p-5 cursor-pointer"
             >
               <div className="flex items-center justify-between mb-4">
-                <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center', stat.bg)}>
-                  <Icon className={cn('w-4 h-4', stat.color)} strokeWidth={1.5} />
+                <div className={cn('w-9 h-9 rounded-full flex items-center justify-center', stat.bg)}>
+                  <Icon className={cn('w-4 h-4', stat.color)} strokeWidth={1.9} />
                 </div>
-                <ArrowUpRight className="w-3.5 h-3.5 text-green-500" strokeWidth={1.5} />
+                <ArrowUpRight className="w-3.5 h-3.5 text-long" strokeWidth={1.9} />
               </div>
-              <p className="text-[11px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mb-1">
+              <p className="text-[11px] text-muted-foreground mb-1">
                 {stat.title}
               </p>
-              <p className="text-2xl font-light text-slate-900 dark:text-white tracking-tight">
+              <p className="text-2xl font-semibold tabular-nums text-foreground">
                 {stat.value}
               </p>
-              <p className="text-[11px] font-light text-slate-400 dark:text-[var(--muted-foreground)] mt-1">
+              <p className="text-[11px] text-muted-foreground mt-1">
                 {stat.change}
               </p>
             </motion.div>
@@ -179,15 +179,15 @@ export default function AdminDashboardPage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 + i * 0.05, duration: 0.3 }}
-              className="admin-card-subtle p-3.5"
+              className="panel p-3.5"
             >
               <div className="flex items-center gap-2.5">
-                <Icon className="w-3.5 h-3.5 text-slate-400 dark:text-[var(--muted-foreground)]" strokeWidth={1.5} />
+                <Icon className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.9} />
                 <div className="min-w-0">
-                  <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)]">
+                  <p className="text-[11px] text-muted-foreground">
                     {item.label}
                   </p>
-                  <p className="text-base font-light text-slate-900 dark:text-white tracking-tight">
+                  <p className="text-base font-semibold tabular-nums text-foreground">
                     {item.value}
                   </p>
                 </div>
@@ -202,22 +202,22 @@ export default function AdminDashboardPage() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4, duration: 0.3 }}
-        className="admin-card p-6"
+        className="panel p-6"
       >
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-sm font-normal text-slate-900 dark:text-white tracking-tight">
+            <h2 className="text-sm font-semibold text-foreground">
               Revenue (Last 7 Days)
             </h2>
-            <p className="text-[11px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-1">
+            <p className="text-[11px] text-muted-foreground mt-1">
               Daily revenue from successful payments
             </p>
           </div>
           <div className="text-right">
-            <p className="text-lg font-light text-amber-600 dark:text-amber-500 tracking-tight">
+            <p className="text-lg font-semibold tabular-nums text-primary">
               ₹{stats.charts.revenueByDay.reduce((sum, d) => sum + d.revenue, 0).toLocaleString('en-IN')}
             </p>
-            <p className="text-[10px] font-light text-slate-400 dark:text-[var(--muted-foreground)]">
+            <p className="text-[11px] text-muted-foreground">
               7-day total
             </p>
           </div>
@@ -230,25 +230,25 @@ export default function AdminDashboardPage() {
               const height = (day.revenue / maxRevenue) * 100;
 
               return (
-                <div key={i} className="flex-1 flex flex-col items-center gap-2">
-                  <div className="text-[10px] font-light text-slate-600 dark:text-[var(--muted-foreground)] font-mono">
+                <div key={i} className="flex-1 h-full flex flex-col items-center justify-end gap-2">
+                  <div className="text-[11px] text-muted-foreground font-mono">
                     ₹{day.revenue}
                   </div>
                   <motion.div
                     initial={{ height: 0 }}
-                    animate={{ height: `${Math.max(height, 5)}%` }}
+                    animate={{ height: `${Math.max(height * 0.7, 4)}%` }}
                     transition={{ delay: 0.5 + i * 0.05, duration: 0.4 }}
-                    className="w-full rounded-md bg-amber-400 dark:bg-amber-500"
+                    className="w-full rounded-t-lg rounded-b-sm bg-linear-to-t from-primary/30 to-primary"
                     style={{ minHeight: '16px' }}
                   />
-                  <div className="text-[9px] font-light text-slate-400 dark:text-[var(--muted-foreground)]">
+                  <div className="text-[11px] text-muted-foreground">
                     {day.date.split('-').slice(2).join('/')}
                   </div>
                 </div>
               );
             })
           ) : (
-            <div className="flex-1 flex items-center justify-center text-slate-400 dark:text-[var(--muted-foreground)] text-sm font-light">
+            <div className="flex-1 flex items-center justify-center text-muted-foreground text-sm">
               No revenue data yet
             </div>
           )}
@@ -260,22 +260,22 @@ export default function AdminDashboardPage() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5, duration: 0.3 }}
-        className="admin-card p-6"
+        className="panel p-6"
       >
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-sm font-normal text-slate-900 dark:text-white tracking-tight">
+            <h2 className="text-sm font-semibold text-foreground">
               New Users (Last 7 Days)
             </h2>
-            <p className="text-[11px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-1">
+            <p className="text-[11px] text-muted-foreground mt-1">
               Daily user signups
             </p>
           </div>
           <div className="text-right">
-            <p className="text-lg font-light text-blue-600 dark:text-blue-400 tracking-tight">
+            <p className="text-lg font-semibold tabular-nums text-primary">
               {stats.charts.usersByDay.reduce((sum, d) => sum + d.count, 0)}
             </p>
-            <p className="text-[10px] font-light text-slate-400 dark:text-[var(--muted-foreground)]">
+            <p className="text-[11px] text-muted-foreground">
               7-day total
             </p>
           </div>
@@ -288,25 +288,25 @@ export default function AdminDashboardPage() {
               const height = (day.count / maxCount) * 100;
 
               return (
-                <div key={i} className="flex-1 flex flex-col items-center gap-2">
-                  <div className="text-[10px] font-light text-slate-600 dark:text-[var(--muted-foreground)] font-mono">
+                <div key={i} className="flex-1 h-full flex flex-col items-center justify-end gap-2">
+                  <div className="text-[11px] text-muted-foreground font-mono">
                     {day.count}
                   </div>
                   <motion.div
                     initial={{ height: 0 }}
-                    animate={{ height: `${Math.max(height, 5)}%` }}
+                    animate={{ height: `${Math.max(height * 0.7, 4)}%` }}
                     transition={{ delay: 0.6 + i * 0.05, duration: 0.4 }}
-                    className="w-full rounded-md bg-blue-500 dark:bg-blue-500"
+                    className="w-full rounded-t-lg rounded-b-sm bg-linear-to-t from-primary/30 to-primary"
                     style={{ minHeight: '16px' }}
                   />
-                  <div className="text-[9px] font-light text-slate-400 dark:text-[var(--muted-foreground)]">
+                  <div className="text-[11px] text-muted-foreground">
                     {day.date.split('-').slice(2).join('/')}
                   </div>
                 </div>
               );
             })
           ) : (
-            <div className="flex-1 flex items-center justify-center text-slate-400 dark:text-[var(--muted-foreground)] text-sm font-light">
+            <div className="flex-1 flex items-center justify-center text-muted-foreground text-sm">
               No users in the last 7 days
             </div>
           )}

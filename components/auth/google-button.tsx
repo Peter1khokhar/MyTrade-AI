@@ -29,7 +29,7 @@ export function GoogleButton({ mode = 'login' }: GoogleButtonProps) {
       onClick={handleGoogleSignIn}
       disabled={isLoading}
       type="button"
-      className="w-full h-11 flex items-center justify-center gap-3 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-lg font-semibold text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-750 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+      className="w-full h-11 flex items-center justify-center gap-3 bg-secondary border border-border rounded-full font-semibold text-foreground hover:border-slate-300 hover:bg-primary/10 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
     >
       {isLoading ? (
         <>

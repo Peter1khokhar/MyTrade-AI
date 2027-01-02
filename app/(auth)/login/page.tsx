@@ -70,7 +70,7 @@ function LoginContent() {
           return;
         }
 
-        // 🎉 Show welcome animation
+        // Show welcome animation
         setShowWelcome(true);
         setTimeout(() => {
           router.push('/dashboard');
@@ -85,7 +85,7 @@ function LoginContent() {
 
   return (
     <>
-    {/* 🎉 Welcome Animation */}
+    {/* Welcome Animation */}
     <SuccessAnimation
       show={showWelcome}
       message="Welcome back!"
@@ -95,20 +95,20 @@ function LoginContent() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
     >
-      <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 shadow-lg">
+      <Card className="glow-edge [--card-spacing:--spacing(6)]">
         <CardHeader className="space-y-1">
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}
-            className="flex items-center justify-center w-14 h-14 bg-primary text-primary-foreground rounded-2xl mx-auto mb-4"
+            className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-primary/15 text-primary shadow-[0_0_40px_color-mix(in_srgb,var(--primary)_30%,transparent)]"
           >
-            <LogIn className="w-7 h-7 text-white" />
+            <LogIn className="size-6" />
           </motion.div>
-          <CardTitle className="text-2xl font-bold text-slate-900 dark:text-white text-center">
+          <CardTitle className="text-2xl font-semibold text-foreground text-center">
             Welcome Back
           </CardTitle>
-          <CardDescription className="text-slate-600 dark:text-slate-400 text-center">
+          <CardDescription className="text-muted-foreground text-center">
             Login to your account
           </CardDescription>
         </CardHeader>
@@ -120,10 +120,10 @@ function LoginContent() {
   <motion.div
     initial={{ opacity: 0, x: -10 }}
     animate={{ opacity: 1, x: 0 }}
-    className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg text-green-700 dark:text-green-400 text-sm"
+    className="flex items-center gap-2 p-3 bg-long/10 border border-long/30 rounded-xl text-sm [&>svg]:text-long"
   >
     <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-    <span>🎉 Email verified! You can log in now.</span>
+    <span>Email verified! You can log in now.</span>
   </motion.div>
 )}
 
@@ -131,10 +131,10 @@ function LoginContent() {
   <motion.div
     initial={{ opacity: 0, x: -10 }}
     animate={{ opacity: 1, x: 0 }}
-    className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg text-green-700 dark:text-green-400 text-sm"
+    className="flex items-center gap-2 p-3 bg-long/10 border border-long/30 rounded-xl text-sm [&>svg]:text-long"
   >
     <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-    <span>🎉 Password reset! Log in with your new password.</span>
+    <span>Password reset! Log in with your new password.</span>
   </motion.div>
 )}
 
@@ -143,7 +143,7 @@ function LoginContent() {
               <motion.div
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
-                className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg text-red-700 dark:text-red-400 text-sm"
+                className="flex items-center gap-2 p-3 bg-short/10 border border-short/30 rounded-xl text-sm [&>svg]:text-short"
               >
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <span>{error}</span>
@@ -152,7 +152,7 @@ function LoginContent() {
 
             {/* Email */}
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-slate-700 dark:text-slate-300">
+              <Label htmlFor="email" className="text-foreground">
                 Email
               </Label>
               <Input
@@ -164,19 +164,19 @@ function LoginContent() {
                 onChange={handleChange}
                 required
                 disabled={isLoading}
-                className="h-11 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500"
+                className="h-11"
               />
             </div>
 
             {/* Password */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password" className="text-slate-700 dark:text-slate-300">
+                <Label htmlFor="password" className="text-foreground">
                   Password
                 </Label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline"
+                  className="text-xs text-primary hover:text-primary hover:underline"
                 >
                   Forgot?
                 </Link>
@@ -190,22 +190,22 @@ function LoginContent() {
                 onChange={handleChange}
                 required
                 disabled={isLoading}
-                className="h-11 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500"
+                className="h-11"
               />
             </div>
           </CardContent>
 
-          <CardFooter className="flex flex-col gap-4">
+          <CardFooter className="flex flex-col border-0 bg-transparent gap-4">
             {/* Google Button */}
             <GoogleButton mode="login" />
 
             {/* OR Divider */}
             <div className="relative w-full">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-slate-200 dark:border-slate-700"></div>
+                <div className="w-full border-t border-border"></div>
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="px-3 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400">
+                <span className="rounded-full bg-card px-3 text-muted-foreground">
                   OR
                 </span>
               </div>
@@ -232,11 +232,11 @@ function LoginContent() {
               </Button>
             </motion.div>
 
-            <p className="text-sm text-center text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-center text-muted-foreground">
               Don't have an account?{' '}
               <Link
                 href="/register"
-                className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold hover:underline"
+                className="text-primary hover:text-primary font-semibold hover:underline"
               >
                 Register
               </Link>
@@ -254,7 +254,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
       }
     >

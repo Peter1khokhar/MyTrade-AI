@@ -93,7 +93,7 @@ function VerifyEmailContent() {
         return;
       }
 
-      setSuccess('🎉 Email verified! Redirecting to login...');
+      setSuccess('Email verified! Redirecting to login...');
       toast.success('Email verified successfully!');
 
       setTimeout(() => {
@@ -143,13 +143,13 @@ function VerifyEmailContent() {
 
   if (!email) {
     return (
-      <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 shadow-lg">
+      <Card className="glow-edge [--card-spacing:--spacing(6)]">
         <CardContent className="p-8 text-center">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+          <AlertCircle className="w-12 h-12 text-short mx-auto mb-4" />
+          <h3 className="text-lg font-bold text-foreground mb-2">
             Email Missing
           </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             Please register again to continue.
           </p>
           <Link href="/register">
@@ -166,23 +166,23 @@ function VerifyEmailContent() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
     >
-      <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 shadow-lg overflow-hidden">
+      <Card className="glow-edge [--card-spacing:--spacing(6)]">
         <CardHeader className="space-y-1 pb-4">
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}
-            className="flex items-center justify-center w-14 h-14 bg-primary text-primary-foreground rounded-2xl mx-auto mb-4"
+            className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-primary/15 text-primary shadow-[0_0_40px_color-mix(in_srgb,var(--primary)_30%,transparent)]"
           >
-            <Mail className="w-7 h-7 text-white" />
+            <Mail className="size-6" />
           </motion.div>
-          <CardTitle className="text-2xl font-bold text-slate-900 dark:text-white text-center">
+          <CardTitle className="text-2xl font-semibold text-foreground text-center">
             Verify Your Email
           </CardTitle>
-          <CardDescription className="text-slate-600 dark:text-slate-400 text-center">
+          <CardDescription className="text-muted-foreground text-center">
             We sent a 6-digit code to
           </CardDescription>
-          <p className="text-sm font-semibold text-blue-600 dark:text-blue-400 text-center">
+          <p className="text-sm font-semibold text-primary text-center">
             {email}
           </p>
         </CardHeader>
@@ -193,7 +193,7 @@ function VerifyEmailContent() {
             <motion.div
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
-              className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg text-red-700 dark:text-red-400 text-sm"
+              className="flex items-center gap-2 p-3 bg-short/10 border border-short/30 rounded-xl text-sm [&>svg]:text-short"
             >
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{error}</span>
@@ -204,7 +204,7 @@ function VerifyEmailContent() {
             <motion.div
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
-              className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg text-green-700 dark:text-green-400 text-sm"
+              className="flex items-center gap-2 p-3 bg-long/10 border border-long/30 rounded-xl text-sm [&>svg]:text-long"
             >
               <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
               <span>{success}</span>
@@ -225,18 +225,18 @@ function VerifyEmailContent() {
                 className={cn(
                   'w-4 h-4',
                   timer.isExpired
-                    ? 'text-red-500 dark:text-red-400'
-                    : 'text-slate-500 dark:text-slate-400'
+                    ? 'text-short'
+                    : 'text-muted-foreground'
                 )}
               />
               {timer.isExpired ? (
-                <span className="text-red-600 dark:text-red-400 font-semibold">
+                <span className="text-short font-semibold">
                   Code expired
                 </span>
               ) : (
-                <span className="text-slate-600 dark:text-slate-400">
+                <span className="text-muted-foreground">
                   Expires in{' '}
-                  <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
+                  <span className="font-mono font-semibold text-primary">
                     {timer.formatted}
                   </span>
                 </span>
@@ -249,7 +249,7 @@ function VerifyEmailContent() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="flex items-center justify-center gap-2 text-sm text-blue-600 dark:text-blue-400"
+              className="flex items-center justify-center gap-2 text-sm text-primary"
             >
               <Loader2 className="w-4 h-4 animate-spin" />
               <span>Verifying...</span>
@@ -257,9 +257,9 @@ function VerifyEmailContent() {
           )}
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-3">
+        <CardFooter className="flex flex-col border-0 bg-transparent gap-3">
           <div className="w-full flex items-center justify-between text-sm">
-            <span className="text-slate-600 dark:text-slate-400">
+            <span className="text-muted-foreground">
               Didn't receive?
             </span>
             <Button
@@ -269,7 +269,7 @@ function VerifyEmailContent() {
               disabled={
                 isResending || resendCooldown > 0 || timer.isRunning === false && !timer.isExpired
               }
-              className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
+              className="text-primary hover:text-primary"
             >
               {isResending ? (
                 <>
@@ -293,7 +293,7 @@ function VerifyEmailContent() {
           <Link href="/register" className="w-full">
             <Button
               variant="ghost"
-              className="w-full text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              className="w-full text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Register
@@ -310,7 +310,7 @@ export default function VerifyEmailPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
       }
     >

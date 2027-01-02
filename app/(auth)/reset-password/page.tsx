@@ -99,7 +99,7 @@ function ResetPasswordContent() {
       }
 
       toast.success('Code verified!');
-      setSuccess('✅ Code verified! Now set a new password.');
+      setSuccess('Code verified! Now set a new password.');
       setTimeout(() => {
         setStep('password');
         setSuccess('');
@@ -177,8 +177,8 @@ function ResetPasswordContent() {
         return;
       }
 
-      toast.success('🎉 Password reset successfully!');
-      setSuccess('🎉 Password reset! Redirecting to login...');
+      toast.success('Password reset successfully!');
+      setSuccess('Password reset! Redirecting to login...');
 
       setTimeout(() => {
         router.push('/login?reset=true');
@@ -193,13 +193,13 @@ function ResetPasswordContent() {
 
   if (!email) {
     return (
-      <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 shadow-lg">
+      <Card className="glow-edge [--card-spacing:--spacing(6)]">
         <CardContent className="p-8 text-center">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+          <AlertCircle className="w-12 h-12 text-short mx-auto mb-4" />
+          <h3 className="text-lg font-bold text-foreground mb-2">
             Email Missing
           </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             Please start the reset process again.
           </p>
           <Link href="/forgot-password">
@@ -216,7 +216,7 @@ function ResetPasswordContent() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
     >
-      <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 shadow-lg overflow-hidden">
+      <Card className="glow-edge [--card-spacing:--spacing(6)]">
         <CardHeader className="space-y-1 pb-4">
           <motion.div
             key={step}
@@ -231,20 +231,20 @@ function ResetPasswordContent() {
             )}
           >
             {step === 'otp' ? (
-              <KeyRound className="w-7 h-7 text-white" />
+              <KeyRound className="size-6" />
             ) : (
-              <ShieldCheck className="w-7 h-7 text-white" />
+              <ShieldCheck className="size-6" />
             )}
           </motion.div>
-          <CardTitle className="text-2xl font-bold text-slate-900 dark:text-white text-center">
+          <CardTitle className="text-2xl font-semibold text-foreground text-center">
             {step === 'otp' ? 'Enter Reset Code' : 'Set New Password'}
           </CardTitle>
-          <CardDescription className="text-slate-600 dark:text-slate-400 text-center">
+          <CardDescription className="text-muted-foreground text-center">
             {step === 'otp' ? (
               <>
                 We sent a 6-digit code to
                 <br />
-                <span className="font-semibold text-blue-600 dark:text-blue-400">
+                <span className="font-semibold text-primary">
                   {email}
                 </span>
               </>
@@ -268,7 +268,7 @@ function ResetPasswordContent() {
                   <motion.div
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg text-red-700 dark:text-red-400 text-sm"
+                    className="flex items-center gap-2 p-3 bg-short/10 border border-short/30 rounded-xl text-sm [&>svg]:text-short"
                   >
                     <AlertCircle className="w-4 h-4 flex-shrink-0" />
                     <span>{error}</span>
@@ -279,7 +279,7 @@ function ResetPasswordContent() {
                   <motion.div
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg text-green-700 dark:text-green-400 text-sm"
+                    className="flex items-center gap-2 p-3 bg-long/10 border border-long/30 rounded-xl text-sm [&>svg]:text-long"
                   >
                     <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                     <span>{success}</span>
@@ -298,18 +298,18 @@ function ResetPasswordContent() {
                       className={cn(
                         'w-4 h-4',
                         timer.isExpired
-                          ? 'text-red-500'
-                          : 'text-slate-500 dark:text-slate-400'
+                          ? 'text-short'
+                          : 'text-muted-foreground'
                       )}
                     />
                     {timer.isExpired ? (
-                      <span className="text-red-600 dark:text-red-400 font-semibold">
+                      <span className="text-short font-semibold">
                         Code expired
                       </span>
                     ) : (
-                      <span className="text-slate-600 dark:text-slate-400">
+                      <span className="text-muted-foreground">
                         Expires in{' '}
-                        <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
+                        <span className="font-mono font-semibold text-primary">
                           {timer.formatted}
                         </span>
                       </span>
@@ -321,7 +321,7 @@ function ResetPasswordContent() {
                   <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="flex items-center justify-center gap-2 text-sm text-blue-600 dark:text-blue-400"
+                    className="flex items-center justify-center gap-2 text-sm text-primary"
                   >
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span>Verifying...</span>
@@ -329,9 +329,9 @@ function ResetPasswordContent() {
                 )}
               </CardContent>
 
-              <CardFooter className="flex flex-col gap-3">
+              <CardFooter className="flex flex-col border-0 bg-transparent gap-3">
                 <div className="w-full flex items-center justify-between text-sm">
-                  <span className="text-slate-600 dark:text-slate-400">
+                  <span className="text-muted-foreground">
                     Didn't receive?
                   </span>
                   <Button
@@ -339,7 +339,7 @@ function ResetPasswordContent() {
                     size="sm"
                     onClick={handleResend}
                     disabled={isResending || resendCooldown > 0}
-                    className="text-blue-600 dark:text-blue-400 hover:text-blue-700"
+                    className="text-primary hover:text-primary"
                   >
                     {isResending ? (
                       <>
@@ -363,7 +363,7 @@ function ResetPasswordContent() {
                 <Link href="/forgot-password" className="w-full">
                   <Button
                     variant="ghost"
-                    className="w-full text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    className="w-full text-muted-foreground hover:text-foreground"
                   >
                     <ArrowLeft className="w-4 h-4 mr-2" />
                     Change Email
@@ -385,7 +385,7 @@ function ResetPasswordContent() {
                     <motion.div
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg text-red-700 dark:text-red-400 text-sm"
+                      className="flex items-center gap-2 p-3 bg-short/10 border border-short/30 rounded-xl text-sm [&>svg]:text-short"
                     >
                       <AlertCircle className="w-4 h-4 flex-shrink-0" />
                       <span>{error}</span>
@@ -396,7 +396,7 @@ function ResetPasswordContent() {
                     <motion.div
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg text-green-700 dark:text-green-400 text-sm"
+                      className="flex items-center gap-2 p-3 bg-long/10 border border-long/30 rounded-xl text-sm [&>svg]:text-long"
                     >
                       <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                       <span>{success}</span>
@@ -405,7 +405,7 @@ function ResetPasswordContent() {
 
                   {/* New Password */}
                   <div className="space-y-2">
-                    <Label htmlFor="newPassword" className="text-slate-700 dark:text-slate-300">
+                    <Label htmlFor="newPassword" className="text-foreground">
                       New Password
                     </Label>
                     <div className="relative">
@@ -421,12 +421,12 @@ function ResetPasswordContent() {
                         required
                         minLength={6}
                         disabled={isResetting}
-                        className="h-11 pr-10 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500"
+                        className="h-11 pr-10"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       >
                         {showPassword ? (
                           <EyeOff className="w-4 h-4" />
@@ -439,7 +439,7 @@ function ResetPasswordContent() {
 
                   {/* Confirm Password */}
                   <div className="space-y-2">
-                    <Label htmlFor="confirmPassword" className="text-slate-700 dark:text-slate-300">
+                    <Label htmlFor="confirmPassword" className="text-foreground">
                       Confirm New Password
                     </Label>
                     <div className="relative">
@@ -455,12 +455,12 @@ function ResetPasswordContent() {
                         required
                         minLength={6}
                         disabled={isResetting}
-                        className="h-11 pr-10 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500"
+                        className="h-11 pr-10"
                       />
                       <button
                         type="button"
                         onClick={() => setShowConfirm(!showConfirm)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       >
                         {showConfirm ? (
                           <EyeOff className="w-4 h-4" />
@@ -511,7 +511,7 @@ export default function ResetPasswordPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
       }
     >

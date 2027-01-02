@@ -107,17 +107,17 @@ export function OTPInput({
           onFocus={() => handleFocus(index)}
           disabled={disabled}
           className={cn(
-            'w-12 h-14 lg:w-14 lg:h-16',
+            'h-14 w-full min-w-0 max-w-14 sm:h-16',
             'text-center text-2xl lg:text-3xl font-bold font-mono',
-            'bg-white dark:bg-slate-800',
-            'text-slate-900 dark:text-white',
-            'border-2 rounded-xl',
-            'border-slate-200 dark:border-slate-700',
-            'focus:border-blue-500 dark:focus:border-blue-400',
-            'focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-950',
+            'bg-background/60',
+            'text-foreground',
+            'border rounded-xl',
+            'border-primary/30',
+            'focus:border-primary',
+            'focus:ring-4 focus:ring-primary/20',
             'outline-none transition-all duration-200',
             'disabled:opacity-50 disabled:cursor-not-allowed',
-            value[index] && 'border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-950/30'
+            value[index] && 'border-primary bg-primary/10'
           )}
         />
       ))}

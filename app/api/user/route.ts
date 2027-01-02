@@ -122,7 +122,7 @@ export async function PUT(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: '✅ Profile updated',
+      message: 'Profile updated',
       user: {
         id: user._id.toString(),
         name: user.name,

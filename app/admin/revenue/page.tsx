@@ -43,7 +43,7 @@ export default function AdminRevenuePage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-5 h-5 animate-spin text-amber-500" strokeWidth={1.5} />
+        <Loader2 className="w-5 h-5 animate-spin text-primary" strokeWidth={1.9} />
       </div>
     );
   }
@@ -51,7 +51,7 @@ export default function AdminRevenuePage() {
   if (!data) {
     return (
       <div className="text-center py-20">
-        <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)]">
+        <p className="text-sm text-muted-foreground">
           Failed to load revenue data
         </p>
       </div>
@@ -61,7 +61,7 @@ export default function AdminRevenuePage() {
   const maxRevenue = Math.max(...data.revenueByDay.map((d: any) => d.revenue), 1);
 
   return (
-    <div className="space-y-5 max-w-7xl">
+    <div className="space-y-5">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
@@ -69,11 +69,10 @@ export default function AdminRevenuePage() {
         className="flex items-start justify-between flex-wrap gap-3"
       >
         <div>
-          <h1 className="text-xl lg:text-2xl font-light text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
-            <IndianRupee className="w-5 h-5 text-amber-500" strokeWidth={1.5} />
+          <h1 className="text-2xl lg:text-[28px] font-semibold text-foreground flex items-center gap-2">
             Revenue Analytics
           </h1>
-          <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Track earnings and subscription performance
           </p>
         </div>
@@ -85,10 +84,10 @@ export default function AdminRevenuePage() {
               key={r.value}
               onClick={() => setRange(r.value)}
               className={cn(
-                'px-2.5 py-1.5 rounded-md text-[11px] font-light transition-all',
+                'inline-flex min-h-9 items-center rounded-full px-3 text-xs font-medium transition-colors',
                 range === r.value
-                  ? 'bg-amber-500 text-white'
-                  : 'bg-slate-100 dark:bg-[var(--border)] text-slate-600 dark:text-[var(--muted-foreground)] hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-secondary text-muted-foreground hover:text-foreground'
               )}
             >
               {r.label}
@@ -105,16 +104,16 @@ export default function AdminRevenuePage() {
             value: `₹${data.revenue.total.toLocaleString('en-IN')}`,
             change: `${data.revenue.totalPayments} payments`,
             icon: IndianRupee,
-            color: 'text-amber-500',
-            bg: 'bg-amber-50 dark:bg-amber-500/10',
+            color: 'text-primary',
+            bg: 'bg-primary/10',
           },
           {
             label: 'This Month',
             value: `₹${data.revenue.thisMonth.toLocaleString('en-IN')}`,
             change: `${data.revenue.growth >= 0 ? '+' : ''}${data.revenue.growth}% vs last`,
             icon: data.revenue.growth >= 0 ? TrendingUp : TrendingDown,
-            color: data.revenue.growth >= 0 ? 'text-green-500' : 'text-red-500',
-            bg: data.revenue.growth >= 0 ? 'bg-green-50 dark:bg-green-500/10' : 'bg-red-50 dark:bg-red-500/10',
+            color: data.revenue.growth >= 0 ? 'text-long' : 'text-short',
+            bg: data.revenue.growth >= 0 ? 'bg-long/10' : 'bg-short/10',
             growthPositive: data.revenue.growth >= 0,
           },
           {
@@ -122,16 +121,16 @@ export default function AdminRevenuePage() {
             value: data.subscriptionStats.activeProUsers,
             change: `${data.subscriptionStats.expiredProUsers} expired`,
             icon: Crown,
-            color: 'text-blue-500',
-            bg: 'bg-blue-50 dark:bg-blue-500/10',
+            color: 'text-primary',
+            bg: 'bg-primary/10',
           },
           {
             label: 'Special Users',
             value: data.subscriptionStats.specialUsers,
             change: 'Free lifetime access',
             icon: Star,
-            color: 'text-purple-500',
-            bg: 'bg-purple-50 dark:bg-purple-500/10',
+            color: 'text-primary',
+            bg: 'bg-primary/10',
           },
         ].map((stat, i) => {
           const Icon = stat.icon;
@@ -141,27 +140,27 @@ export default function AdminRevenuePage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              className="admin-card p-5"
+              className="panel p-5"
             >
               <div className="flex items-center justify-between mb-3">
-                <div className={cn('w-8 h-8 rounded-md flex items-center justify-center', stat.bg)}>
-                  <Icon className={cn('w-4 h-4', stat.color)} strokeWidth={1.5} />
+                <div className={cn('w-9 h-9 rounded-full flex items-center justify-center', stat.bg)}>
+                  <Icon className={cn('w-4 h-4', stat.color)} strokeWidth={1.9} />
                 </div>
               </div>
-              <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mb-1">
+              <p className="text-[11px] text-muted-foreground mb-1">
                 {stat.label}
               </p>
-              <p className="text-2xl font-light text-slate-900 dark:text-white tracking-tight mb-1">
+              <p className="text-2xl font-semibold tabular-nums text-foreground mb-1">
                 {stat.value}
               </p>
               <p
                 className={cn(
-                  'text-[11px] font-light flex items-center gap-1',
+                  'text-[11px] flex items-center gap-1',
                   stat.growthPositive === true
-                    ? 'text-green-600 dark:text-green-400'
+                    ? 'text-long'
                     : stat.growthPositive === false
-                    ? 'text-red-600 dark:text-red-400'
-                    : 'text-slate-500 dark:text-[var(--muted-foreground)]'
+                    ? 'text-short'
+                    : 'text-muted-foreground'
                 )}
               >
                 {stat.change}
@@ -176,13 +175,13 @@ export default function AdminRevenuePage() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="admin-card p-6"
+        className="panel p-6"
       >
         <div className="mb-5">
-          <h2 className="text-sm font-normal text-slate-900 dark:text-white tracking-tight">
+          <h2 className="text-sm font-semibold text-foreground">
             Daily Revenue
           </h2>
-          <p className="text-[11px] font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-0.5">
+          <p className="text-[11px] text-muted-foreground mt-0.5">
             Last {range} days
           </p>
         </div>
@@ -195,20 +194,20 @@ export default function AdminRevenuePage() {
               return (
                 <div
                   key={day.date}
-                  className="flex-1 min-w-[28px] flex flex-col items-center gap-1.5"
+                  className="flex-1 h-full min-w-[28px] flex flex-col items-center justify-end gap-1.5"
                 >
-                  <div className="text-[9px] font-light text-slate-500 dark:text-[var(--muted-foreground)] font-mono">
+                  <div className="text-[11px] text-muted-foreground font-mono">
                     ₹{day.revenue}
                   </div>
                   <motion.div
                     initial={{ height: 0 }}
-                    animate={{ height: `${Math.max(height, 5)}%` }}
+                    animate={{ height: `${Math.max(height * 0.7, 4)}%` }}
                     transition={{ delay: 0.3 + i * 0.02, duration: 0.4 }}
-                    className="w-full rounded-md bg-amber-400 dark:bg-amber-500"
+                    className="w-full rounded-t-lg rounded-b-sm bg-linear-to-t from-primary/30 to-primary"
                     style={{ minHeight: '12px' }}
                     title={`${day.date}: ₹${day.revenue}`}
                   />
-                  <div className="text-[9px] font-light text-slate-400 dark:text-[var(--muted-foreground)]">
+                  <div className="text-[11px] text-muted-foreground">
                     {date.getDate()}/{date.getMonth() + 1}
                   </div>
                 </div>
@@ -216,7 +215,7 @@ export default function AdminRevenuePage() {
             })}
           </div>
         ) : (
-          <p className="text-center text-xs font-light text-slate-400 dark:text-[var(--muted-foreground)] py-10">
+          <p className="text-center text-xs text-muted-foreground py-10">
             No revenue in the last {range} days
           </p>
         )}
@@ -229,11 +228,11 @@ export default function AdminRevenuePage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="admin-card p-6"
+          className="panel p-6"
         >
           <div className="flex items-center gap-2 mb-4">
-            <CreditCard className="w-4 h-4 text-amber-500" strokeWidth={1.5} />
-            <h2 className="text-sm font-normal text-slate-900 dark:text-white tracking-tight">
+            <CreditCard className="w-4 h-4 text-primary" strokeWidth={1.9} />
+            <h2 className="text-sm font-semibold text-foreground">
               Revenue by Plan
             </h2>
           </div>
@@ -249,14 +248,14 @@ export default function AdminRevenuePage() {
               return (
                 <div key={plan._id} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-normal text-slate-900 dark:text-white capitalize">
+                    <span className="font-semibold text-foreground capitalize">
                       {plan._id}
                     </span>
-                    <span className="font-light text-slate-500 dark:text-[var(--muted-foreground)]">
+                    <span className="text-muted-foreground">
                       ₹{plan.revenue.toLocaleString('en-IN')} ({plan.count})
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-100 dark:bg-[var(--border)] rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-secondary rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${percent}%` }}
@@ -264,9 +263,9 @@ export default function AdminRevenuePage() {
                       className={cn(
                         'h-full rounded-full',
                         plan._id === 'monthly' &&
-                          'bg-amber-400',
+                          'bg-primary',
                         plan._id === 'weekly' &&
-                          'bg-blue-400'
+                          'bg-primary'
                       )}
                     />
                   </div>
@@ -274,7 +273,7 @@ export default function AdminRevenuePage() {
               );
             })}
             {data.revenueByPlan.length === 0 && (
-              <p className="text-center text-xs font-light text-slate-400 dark:text-[var(--muted-foreground)] py-6">
+              <p className="text-center text-xs text-muted-foreground py-6">
                 No revenue data yet
               </p>
             )}
@@ -286,11 +285,11 @@ export default function AdminRevenuePage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="admin-card p-6"
+          className="panel p-6"
         >
           <div className="flex items-center gap-2 mb-4">
-            <Award className="w-4 h-4 text-amber-500" strokeWidth={1.5} />
-            <h2 className="text-sm font-normal text-slate-900 dark:text-white tracking-tight">
+            <Award className="w-4 h-4 text-primary" strokeWidth={1.9} />
+            <h2 className="text-sm font-semibold text-foreground">
               Top Paying Users
             </h2>
           </div>
@@ -307,12 +306,12 @@ export default function AdminRevenuePage() {
               return (
                 <div
                   key={user._id}
-                  className="flex items-center gap-2.5 p-2 rounded-lg bg-slate-50 dark:bg-[var(--border)]"
+                  className="flex items-center gap-2.5 p-2 rounded-xl bg-secondary"
                 >
-                  <div className="w-5 h-5 rounded-md bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center text-[10px] font-medium text-amber-700 dark:text-amber-500">
+                  <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-[11px] font-medium text-primary">
                     {i + 1}
                   </div>
-                  <Avatar className="w-8 h-8 bg-amber-500">
+                  <Avatar className="w-8 h-8 bg-primary">
                     {user.image ? (
                       <img
                         src={user.image}
@@ -320,24 +319,24 @@ export default function AdminRevenuePage() {
                         className="w-full h-full rounded-full object-cover"
                       />
                     ) : (
-                      <AvatarFallback className="bg-transparent text-white text-[10px] font-light">
+                      <AvatarFallback className="bg-transparent text-primary-foreground text-[11px]">
                         {initials}
                       </AvatarFallback>
                     )}
                   </Avatar>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-normal text-slate-900 dark:text-white truncate">
+                    <p className="text-xs font-semibold text-foreground truncate">
                       {user.name}
                     </p>
-                    <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] truncate">
+                    <p className="text-[11px] text-muted-foreground truncate">
                       {user.email}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs font-normal text-amber-600 dark:text-amber-500">
+                    <p className="text-xs font-normal text-primary">
                       ₹{user.totalSpent.toLocaleString('en-IN')}
                     </p>
-                    <p className="text-[10px] font-light text-slate-400 dark:text-[var(--muted-foreground)]">
+                    <p className="text-[11px] text-muted-foreground">
                       {user.payments} payments
                     </p>
                   </div>
@@ -345,7 +344,7 @@ export default function AdminRevenuePage() {
               );
             })}
             {data.topPayingUsers.length === 0 && (
-              <p className="text-center text-xs font-light text-slate-400 dark:text-[var(--muted-foreground)] py-6">
+              <p className="text-center text-xs text-muted-foreground py-6">
                 No paying users yet
               </p>
             )}

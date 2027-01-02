@@ -120,7 +120,7 @@ export default function PricingPage() {
           email: data.user.email,
         },
         theme: {
-          color: '#7892ae',
+          color: '#14e0cf',
         },
         handler: async function (response: any) {
           // 3. Verify payment
@@ -241,7 +241,7 @@ export default function PricingPage() {
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
                   <div className="px-3 py-1 bg-primary text-primary-foreground text-xs font-semibold rounded-full shadow-lg">
-                    ⭐ Most Popular
+                    Most popular
                   </div>
                 </div>
               )}

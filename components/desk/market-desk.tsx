@@ -27,17 +27,17 @@ export function MarketDesk() {
     setDrawer(null);
     router.replace(`/markets?pair=${p}`, { scroll: false });
   };
-  const opener = 'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[9px] border border-border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent';
+  const opener = 'inline-flex h-11 min-w-0 flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent';
 
   return (
     <div className="flex flex-col gap-3 lg:h-[calc(100dvh-7.125rem)] lg:min-h-[540px]">
       <div className="flex shrink-0 gap-2 min-[1360px]:hidden">
         <button type="button" onClick={() => setDrawer('list')} className={cn(opener, 'lg:max-w-60')}>
           <List className="size-4 text-slate-500" /> {pair}
-          <span className="text-xs font-normal text-slate-500">change</span>
+          <span className="text-xs font-normal text-slate-500 max-sm:hidden">change</span>
         </button>
         <button type="button" onClick={() => setDrawer('ai')} className={cn(opener, 'lg:hidden')}>
-          <Bot className="size-4 text-slate-500" /> AI analysis
+          <Bot className="size-4 text-slate-500" /> AI<span className="-ml-1 max-sm:hidden">analysis</span>
           {item?.desk && <DecisionBadge decision={item.desk.decision} side={item.desk.side} />}
         </button>
       </div>

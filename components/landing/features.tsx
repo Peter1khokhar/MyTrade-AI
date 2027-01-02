@@ -38,12 +38,12 @@ export function LandingFeatures() {
     <section className="py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="max-w-2xl">
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">What the app does for you</h2>
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">What the app does for you</h2>
         </div>
-        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 dark:border-border dark:bg-slate-800 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
-            <div key={f.title} className="bg-[var(--background)] p-8 transition-colors hover:bg-white dark:hover:bg-slate-900">
-              <f.icon className="size-5 text-blue-600 dark:text-blue-400" strokeWidth={1.8} />
+            <div key={f.title} className="panel p-6 transition-colors hover:border-primary/40 lg:p-7">
+              <span className="flex size-11 items-center justify-center rounded-full bg-primary/15 text-primary"><f.icon className="size-5" strokeWidth={1.8} /></span>
               <h3 className="mt-5 text-base font-semibold">{f.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-500">{f.body}</p>
             </div>

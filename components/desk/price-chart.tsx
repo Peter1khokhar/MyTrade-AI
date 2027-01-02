@@ -223,7 +223,7 @@ export function PriceChart({ pair, price, levels, compact, startTf = '15m' }: { 
     };
   }, [full]);
 
-  const tool = 'inline-flex size-11 items-center justify-center rounded-[9px] text-slate-500 transition-colors hover:bg-secondary hover:text-foreground lg:size-8';
+  const tool = 'inline-flex size-11 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-secondary hover:text-foreground lg:size-8';
   return (
     <section className={cn('panel flex min-w-0 flex-col overflow-hidden', full && 'fixed inset-0 z-50 !rounded-none')} aria-label={`${pair} chart`}>
       <header className="flex items-center gap-1 border-b border-border px-2 py-2 lg:px-3">
@@ -236,7 +236,7 @@ export function PriceChart({ pair, price, levels, compact, startTf = '15m' }: { 
               aria-checked={tf === value}
               onClick={() => setTf(value)}
               className={cn(
-                'h-11 min-w-11 shrink-0 rounded-[9px] px-2.5 text-xs font-semibold transition-colors lg:h-8 lg:min-w-0',
+                'h-11 min-w-11 shrink-0 rounded-full px-2.5 text-xs font-semibold transition-colors lg:h-8 lg:min-w-0',
                 tf === value ? 'bg-primary text-primary-foreground' : 'text-slate-500 hover:bg-secondary hover:text-foreground'
               )}
             >
@@ -249,7 +249,7 @@ export function PriceChart({ pair, price, levels, compact, startTf = '15m' }: { 
             value={indicator ?? ''}
             onChange={(e) => setIndicator((e.target.value || null) as Indicator | null)}
             aria-label="Indicator below the chart"
-            className={cn('h-11 shrink-0 rounded-[9px] border-0 bg-transparent px-2 text-xs font-medium outline-none [&>option]:bg-popover lg:h-8', indicator ? '!bg-secondary text-foreground' : 'text-slate-500')}
+            className={cn('h-11 shrink-0 rounded-full border-0 bg-transparent px-2 text-xs font-medium outline-none [&>option]:bg-popover lg:h-8', indicator ? '!bg-secondary text-foreground' : 'text-slate-500')}
           >
             <option value="">Indicator</option>
             {INDICATORS.map((i) => <option key={i}>{i}</option>)}
@@ -260,7 +260,7 @@ export function PriceChart({ pair, price, levels, compact, startTf = '15m' }: { 
           aria-pressed={structure}
           aria-label="Levels and zones"
           onClick={() => setStructure(!structure)}
-          className={cn('inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-[9px] px-2.5 text-xs font-medium transition-colors lg:h-8', structure ? 'bg-secondary text-foreground' : 'text-slate-500 hover:text-foreground')}
+          className={cn('inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-2.5 text-xs font-medium transition-colors lg:h-8', structure ? 'bg-secondary text-foreground' : 'text-slate-500 hover:text-foreground')}
         >
           <Layers className="size-4 sm:hidden" />
           <span className="max-sm:hidden">Levels and zones</span>

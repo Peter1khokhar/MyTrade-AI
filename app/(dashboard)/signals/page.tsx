@@ -163,7 +163,7 @@ export default function SignalsPage() {
                 type="button"
                 onClick={() => setPicking(true)}
                 disabled={isLoading}
-                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[10px] border border-border px-3 text-sm font-medium disabled:opacity-50"
+                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-border px-3 text-sm font-medium disabled:opacity-50"
               >
                 <SlidersHorizontal className="size-4" /> Change
               </button>
@@ -217,7 +217,7 @@ export default function SignalsPage() {
 
             <div className="shrink-0">
               <h2 className="mb-2 text-sm font-semibold">Timeframe</h2>
-              <div className="grid grid-cols-5 gap-1 rounded-[10px] bg-secondary p-1" role="radiogroup" aria-label="Timeframe">
+              <div className="grid grid-cols-5 gap-1 rounded-full bg-secondary p-1" role="radiogroup" aria-label="Timeframe">
                 {TIMEFRAMES.map((tf) => (
                   <button
                     key={tf.value}
@@ -226,7 +226,7 @@ export default function SignalsPage() {
                     aria-checked={timeframe === tf.value}
                     onClick={() => setTimeframe(tf.value)}
                     className={cn(
-                      'min-h-10 rounded-[7px] text-center transition-colors',
+                      'min-h-10 rounded-full text-center transition-colors',
                       timeframe === tf.value ? 'bg-background text-foreground shadow-sm' : 'text-slate-500 hover:text-foreground'
                     )}
                   >
@@ -279,7 +279,7 @@ export default function SignalsPage() {
                 <AlertCircle className="size-7 text-short" />
                 <h2 className="mt-4 text-lg font-semibold">Analysis didn’t complete</h2>
                 <p className="mt-1.5 max-w-md text-sm text-slate-500">{error}</p>
-                <button type="button" onClick={handleGenerate} className="mt-5 inline-flex h-11 items-center gap-2 rounded-[10px] border border-border px-4 text-sm font-medium hover:bg-secondary">
+                <button type="button" onClick={handleGenerate} className="mt-5 inline-flex h-11 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium hover:bg-secondary">
                   <Sparkles className="size-4" /> Try again
                 </button>
               </div>

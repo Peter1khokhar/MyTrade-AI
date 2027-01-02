@@ -64,7 +64,7 @@ export default function AssistantPage() {
         </div>
         <label className="text-xs font-medium text-slate-500">
           Market
-          <select value={pair} onChange={(e) => setPicked(e.target.value)} className="panel mt-1 block h-11 !rounded-[10px] px-3 text-sm font-semibold text-foreground">
+          <select value={pair} onChange={(e) => setPicked(e.target.value)} className="panel mt-1 block h-11 !rounded-full px-3 text-sm font-semibold text-foreground">
             {(ticks.length ? ticks.map((t) => t.symbol) : [pair]).map((p) => (
               <option key={p}>{p}</option>
             ))}
@@ -109,7 +109,7 @@ export default function AssistantPage() {
       <div className="sticky bottom-20 space-y-3 bg-[var(--background)] pb-2 pt-1 lg:bottom-0 lg:pb-4">
         <div className="flex gap-2 overflow-x-auto scrollbar-hide">
           {ideas.map((q) => (
-            <button key={q} type="button" disabled={busy} onClick={() => ask(q)} className="h-11 shrink-0 rounded-[10px] border border-border px-3 text-xs font-medium transition-colors hover:bg-secondary disabled:opacity-60 lg:h-9">
+            <button key={q} type="button" disabled={busy} onClick={() => ask(q)} className="h-11 shrink-0 rounded-full border border-border px-3 text-xs font-medium transition-colors hover:bg-secondary disabled:opacity-60 lg:h-9">
               {q}
             </button>
           ))}

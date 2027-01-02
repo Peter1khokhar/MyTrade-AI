@@ -195,7 +195,7 @@ export function SignalResult({ signal }: SignalResultProps) {
   const open = tabs.find((t) => t.key === tab) ?? tabs[0];
 
   return (
-    <div className="panel @container flex h-full animate-arrive flex-col overflow-hidden">
+    <div className="panel glow-edge @container flex h-full animate-arrive flex-col overflow-hidden">
       {/* Direction */}
       <div
         className={cn(

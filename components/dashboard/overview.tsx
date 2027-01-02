@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ArrowDownRight, Activity, Target, Layers, Gauge, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AnalystPanel } from '@/components/desk/analyst-panel';
+import { MarketCards } from '@/components/desk/market-cards';
 import { MarketWatch } from '@/components/desk/market-watch';
 import { PriceChart } from '@/components/desk/price-chart';
 import { SignalCards } from '@/components/desk/signal-cards';
@@ -192,6 +193,8 @@ export function DashboardOverview({ firstName }: { firstName: string }) {
       </div>
 
       <MarketTicker />
+
+      <MarketCards />
 
       <OverviewCards />
 

@@ -55,7 +55,7 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-[66px] items-center justify-between gap-4 border-b border-border bg-background px-4 lg:px-6">
+      <header className="sticky top-0 z-20 flex h-[66px] items-center justify-between gap-4 bg-background/35 px-4 backdrop-blur-xl max-lg:border-b max-lg:border-border lg:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -65,10 +65,8 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
           >
             <Menu className="size-5" />
           </button>
-          <div className="lg:hidden">
-            <Logo href="/dashboard" className="max-[480px]:[&>span:last-child]:sr-only" />
-          </div>
-          <div className="hidden min-w-0 lg:block">
+          <Logo href="/dashboard" className="max-[480px]:[&>span:last-child]:sr-only" />
+          <div className="hidden min-w-0 border-l border-border pl-4 xl:block">
             <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{current?.title ?? 'MyTrade AI'}</p>
             {current?.description && <p className="truncate text-xs text-slate-500">{current.description}</p>}
           </div>
@@ -88,12 +86,12 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
 
           <Link
             href="/notifications"
-            className="relative inline-flex size-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="relative inline-flex size-9 items-center justify-center rounded-full bg-secondary text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             aria-label={`Notifications${unreadCount ? ` (${unreadCount} unread)` : ''}`}
           >
             <Bell className="size-[18px]" strokeWidth={1.9} />
             {unreadCount > 0 && (
-              <span className="absolute right-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-semibold leading-4 text-white ring-2 ring-[var(--background)]">
+              <span className="absolute right-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground ring-2 ring-[var(--background)]">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
@@ -102,23 +100,17 @@ export function Topbar({ userName, userEmail }: TopbarProps) {
           <ThemeToggle />
 
           <DropdownMenu>
-            <DropdownMenuTrigger className="ml-1 flex cursor-pointer items-center gap-2.5 rounded-lg p-1 outline-none transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">
-              <span className="flex size-8 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-slate-900 dark:bg-slate-700 dark:text-white">
+            <DropdownMenuTrigger className="ml-1 flex cursor-pointer items-center gap-2.5 rounded-full outline-none transition-colors hover:bg-accent" aria-label="Your account">
+              <span className="flex size-9 items-center justify-center rounded-full bg-secondary text-xs font-semibold">
                 {initials}
-              </span>
-              <span className="hidden pr-1 text-left xl:block">
-                <span className="block max-w-[160px] truncate text-[13px] font-medium leading-tight text-slate-900 dark:text-white">
-                  {userName || 'Trader'}
-                </span>
-                <span className="block max-w-[160px] truncate text-[11px] leading-tight text-slate-500">{userEmail}</span>
               </span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              <div className="px-2 py-1.5 xl:hidden">
+              <div className="px-2 py-1.5">
                 <p className="truncate text-sm font-medium">{userName || 'Trader'}</p>
                 <p className="truncate text-xs text-slate-500">{userEmail}</p>
               </div>
-              <DropdownMenuSeparator className="xl:hidden" />
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => router.push('/profile')}>
                 <UserRound className="mr-2 size-4" /> Profile
               </DropdownMenuItem>

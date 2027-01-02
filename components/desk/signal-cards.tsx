@@ -142,7 +142,7 @@ export function SignalCards({ brief }: { /** Leaves out the list of markets with
           <h2 className="text-lg font-semibold">Live setups</h2>
           <p className="mt-1 text-sm text-slate-500">The scanner checks the seven major pairs and gold after every 5-minute candle.</p>
         </div>
-        <div role="tablist" aria-label="Kind of signal" className="flex gap-1 rounded-[9px] bg-secondary p-1 max-sm:w-full">
+        <div role="tablist" aria-label="Kind of signal" className="flex gap-1 rounded-full bg-secondary p-1 max-sm:w-full">
           {TABS.map((t) => (
             <button
               key={t}

@@ -24,17 +24,16 @@ export default function SpecialUsersPage() {
   }, []);
 
   return (
-    <div className="space-y-5 max-w-7xl">
+    <div className="space-y-5">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <h1 className="text-xl lg:text-2xl font-light text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
-          <Star className="w-5 h-5 text-amber-500" strokeWidth={1.5} fill="currentColor" />
+        <h1 className="text-2xl lg:text-[28px] font-semibold text-foreground flex items-center gap-2">
           Special Users
         </h1>
-        <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)] mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           Users with lifetime free access (Friends, Partners, Beta Testers)
         </p>
       </motion.div>
@@ -47,16 +46,16 @@ export default function SpecialUsersPage() {
           transition={{ delay: 0.1 }}
           className="grid grid-cols-2 lg:grid-cols-4 gap-3"
         >
-          <div className="admin-card p-4">
+          <div className="panel p-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center">
-                <Star className="w-3.5 h-3.5 text-amber-500" strokeWidth={1.5} />
+              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                <Star className="w-3.5 h-3.5 text-primary" strokeWidth={1.9} />
               </div>
               <div>
-                <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)]">
+                <p className="text-[11px] text-muted-foreground">
                   Total Special
                 </p>
-                <p className="text-lg font-light text-slate-900 dark:text-white tracking-tight">
+                <p className="text-lg font-semibold tabular-nums text-foreground">
                   {stats.total}
                 </p>
               </div>
@@ -66,19 +65,19 @@ export default function SpecialUsersPage() {
           {Object.entries(stats.byNote || {})
             .slice(0, 3)
             .map(([note, count]: any) => (
-              <div key={note} className="admin-card p-4">
+              <div key={note} className="panel p-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-[var(--border)] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
                     <Sparkles
-                      className="w-3.5 h-3.5 text-slate-500 dark:text-[var(--muted-foreground)]"
-                      strokeWidth={1.5}
+                      className="w-3.5 h-3.5 text-muted-foreground"
+                      strokeWidth={1.9}
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-light text-slate-500 dark:text-[var(--muted-foreground)] truncate">
+                    <p className="text-[11px] text-muted-foreground truncate">
                       {note}
                     </p>
-                    <p className="text-lg font-light text-slate-900 dark:text-white tracking-tight">
+                    <p className="text-lg font-semibold tabular-nums text-foreground">
                       {count}
                     </p>
                   </div>
@@ -91,7 +90,7 @@ export default function SpecialUsersPage() {
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-5 h-5 animate-spin text-amber-500" strokeWidth={1.5} />
+          <Loader2 className="w-5 h-5 animate-spin text-primary" strokeWidth={1.9} />
         </div>
       )}
 
@@ -118,13 +117,13 @@ export default function SpecialUsersPage() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center py-16"
         >
-          <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center mx-auto mb-5">
-            <Sparkles className="w-7 h-7 text-amber-500" strokeWidth={1.5} />
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-5">
+            <Sparkles className="w-7 h-7 text-primary" strokeWidth={1.9} />
           </div>
-          <h3 className="text-base font-normal text-slate-900 dark:text-white mb-1">
+          <h3 className="text-base font-semibold text-foreground mb-1">
             No special users yet
           </h3>
-          <p className="text-sm font-light text-slate-500 dark:text-[var(--muted-foreground)] max-w-md mx-auto">
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
             Go to Users page and mark any user as "Special" to see them here.
           </p>
         </motion.div>

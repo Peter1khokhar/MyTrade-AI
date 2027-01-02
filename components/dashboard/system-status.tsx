@@ -21,7 +21,7 @@ export function SystemStatus() {
   const a = ai && AI_TEXT[ai];
   return (
     <div className="flex items-center gap-2 whitespace-nowrap text-xs font-medium">
-      <div className="panel hidden h-9 items-center gap-3 !rounded-[10px] px-3 md:flex">
+      <div className="panel hidden h-9 items-center gap-3 !rounded-full px-3 md:flex">
         <span className="flex items-center gap-1.5" title={pricesOk ? 'Prices are updating.' : 'Prices are not updating right now.'}>
           <Dot tone={!ticksLoaded ? 'bg-slate-400' : pricesOk ? 'bg-green-400' : 'bg-red-500'} live={pricesOk} />
           {!ticksLoaded ? 'Prices…' : pricesOk ? 'Prices live' : 'Prices down'}
@@ -33,7 +33,7 @@ export function SystemStatus() {
         </span>
       </div>
       <span
-        className="inline-flex h-7 items-center rounded-md border border-amber-500/40 bg-amber-500/10 px-2 text-warning"
+        className="inline-flex h-7 items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-2 text-warning"
         title="Demo account: trades are tracked on paper only. This app never places real orders."
       >
         Demo

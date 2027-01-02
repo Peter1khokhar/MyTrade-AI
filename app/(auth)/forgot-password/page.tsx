@@ -64,20 +64,20 @@ export default function ForgotPasswordPage() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
     >
-      <Card className="border-slate-200 dark:border-border bg-white dark:bg-slate-900 shadow-lg">
+      <Card className="glow-edge [--card-spacing:--spacing(6)]">
         <CardHeader className="space-y-1">
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}
-            className="flex items-center justify-center w-14 h-14 bg-secondary text-primary rounded-2xl mx-auto mb-4"
+            className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-primary/15 text-primary shadow-[0_0_40px_color-mix(in_srgb,var(--primary)_30%,transparent)]"
           >
-            <KeyRound className="w-7 h-7 text-white" />
+            <KeyRound className="size-6" />
           </motion.div>
-          <CardTitle className="text-2xl font-bold text-slate-900 dark:text-white text-center">
+          <CardTitle className="text-2xl font-semibold text-foreground text-center">
             Forgot Password?
           </CardTitle>
-          <CardDescription className="text-slate-600 dark:text-slate-400 text-center">
+          <CardDescription className="text-muted-foreground text-center">
             Enter your email and we'll send you a reset code
           </CardDescription>
         </CardHeader>
@@ -88,7 +88,7 @@ export default function ForgotPasswordPage() {
               <motion.div
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
-                className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg text-red-700 dark:text-red-400 text-sm"
+                className="flex items-center gap-2 p-3 bg-short/10 border border-short/30 rounded-xl text-sm [&>svg]:text-short"
               >
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <span>{error}</span>
@@ -96,7 +96,7 @@ export default function ForgotPasswordPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-slate-700 dark:text-slate-300">
+              <Label htmlFor="email" className="text-foreground">
                 Email
               </Label>
               <Input
@@ -110,12 +110,12 @@ export default function ForgotPasswordPage() {
                 }}
                 required
                 disabled={isLoading}
-                className="h-11 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500"
+                className="h-11"
               />
             </div>
           </CardContent>
 
-          <CardFooter className="flex flex-col gap-4">
+          <CardFooter className="flex flex-col border-0 bg-transparent gap-4">
             <motion.div
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
@@ -141,7 +141,7 @@ export default function ForgotPasswordPage() {
               <Button
                 type="button"
                 variant="ghost"
-                className="w-full text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                className="w-full text-muted-foreground hover:text-foreground"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back to Login

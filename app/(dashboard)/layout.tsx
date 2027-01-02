@@ -18,8 +18,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <NotificationProvider>
       <DeskProvider>
       <div className="min-h-screen">
-        <Sidebar />
-        <div className="lg:pl-60">
+        <Sidebar userName={session.user?.name} userEmail={session.user?.email} />
+        <div className="lg:pl-[244px]">
           <Topbar userName={session.user?.name} userEmail={session.user?.email} />
           <main className="mx-auto w-full max-w-[1680px] px-4 pb-28 pt-5 lg:px-6 lg:pb-6 lg:pt-6">{children}</main>
         </div>

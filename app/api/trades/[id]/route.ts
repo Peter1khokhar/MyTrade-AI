@@ -145,7 +145,7 @@ export async function PATCH(
 
     return NextResponse.json({
       success: true,
-      message: '✅ Trade closed',
+      message: 'Trade closed',
       trade,
     });
   } catch (error) {

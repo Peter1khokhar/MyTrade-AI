@@ -69,7 +69,7 @@ export async function DELETE() {
 
     return NextResponse.json({
       success: true,
-      message: '📱 Telegram disconnected',
+      message: 'Telegram disconnected',
     });
 
   } catch (error) {
